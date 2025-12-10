@@ -1,0 +1,444 @@
+Here’s a ready-to-paste prompt for Replit AI 👇
+(You can tweak the app name if you want.)
+
+---
+
+**PROMPT FOR REPLIT AI**
+
+I want you to build a **complete, deployable full-stack web app** for my university course project.
+
+## 0. General
+
+* App name (you can show in UI): **MindSpark – Personalized E-Learning**
+* Stack:
+
+  * **Frontend:** React **without Tailwind** (just React + CSS), very pretty & modern.
+  * **Backend:** Node.js + Express.
+  * **Database:** MongoDB with Mongoose.
+  * **AI:** Hugging Face Inference API (LLM) called from the backend (not from the frontend) for:
+
+    * Chatbot (course advisor)
+    * Quiz generation
+* This should be a **full working project**, not just snippets:
+
+  * Clear folder structure.
+  * All main routes wired.
+  * Run scripts for dev.
+  * Ready to deploy (I can adapt `MONGO_URI` and Hugging Face key later via `.env`).
+
+---
+
+## 1. Main idea & features
+
+This is an **e-learning app** for university students. Key features:
+
+1. **Personalized learning preference**
+
+   * On first login, user chooses how they like to learn:
+
+     * `video lectures`
+     * `reading notes`
+     * `flashcards`
+     * or `mixed`
+   * This preference is saved and later used by the recommendation logic and chatbot.
+
+2. **Simple login (no passwords)**
+
+   * On the login page, user enters **name** and **email**.
+   * Backend:
+
+     * If user with that email exists → return that user.
+     * Else → create a new user.
+   * No passwords, just basic identification for this project.
+   * Store `userId` and `userName` in `localStorage` on the frontend.
+
+3. **Academic history (“result card”)**
+
+   * Instead of real PDF parsing, I want a page where user can **manually enter subjects and grades**.
+   * Example entries: “Computer Science – A”, “Mathematics – B” etc.
+   * Save this as `academicHistory` in the user document.
+   * This simulates “upload result card and analyze it”.
+
+4. **Course recommendation**
+
+   * The system has a set of **seed courses** in MongoDB, with tags and content.
+   * Based on:
+
+     * user’s **academicHistory** (strong subjects like good grades in CS/Math)
+     * their **learningPreference**
+   * The backend chooses and returns a list of recommended courses.
+   * For now simple rule-based logic is fine (e.g. strong in CS → programming courses; strong in Math → data/AI courses).
+
+5. **Chatbot (course advisor) – AI Level 2**
+
+   * A chat page where user can ask:
+
+     * “I like programming and AI, what courses should I study?” etc.
+   * Backend endpoint `/api/chat`:
+
+     * Reads `userId`, loads user’s `academicHistory` and `learningPreference`.
+     * Builds a prompt and calls **Hugging Face Inference API** (e.g. a Llama-based instruction model).
+     * Returns the model’s answer as `reply`.
+   * Frontend:
+
+     * Chat UI with bubbles (user vs bot) and a text input.
+     * Messages shown in order.
+
+6. **Quiz generation per course/topic – AI Level 2**
+
+   * For each course, I should be able to click “Generate Quiz”.
+   * Backend endpoint `/api/quizzes/generate-llm/:courseId?count=5`:
+
+     * Loads the course from MongoDB.
+     * Takes some of its content (titles / descriptions / text) as a summary.
+     * Sends a prompt to the Hugging Face model asking it to return **MCQs in pure JSON**:
+
+       ```json
+       [
+         {
+           "question": "...",
+           "options": ["A", "B", "C", "D"],
+           "correctIndex": 2
+         }
+       ]
+       ```
+     * Parses the JSON and returns it to frontend as `{ topicId, questions: [...] }`.
+   * Frontend quiz page:
+
+     * Shows each question with 4 options (radio buttons).
+     * After submitting, calculate score and show “You scored X/Y”.
+
+7. **Certificates (optional but included)**
+
+   * If user scores, say, **≥ 70%** on a quiz for a course, show a “certificate” page / modal.
+   * It can be a simple styled card:
+
+     * “Certificate of Completion”
+     * User’s name
+     * Course title
+     * Date
+   * Store in DB that the user completed that course (e.g. `completedCourses` array of course IDs).
+
+---
+
+## 2. Data models (Mongo/Mongoose)
+
+Please create Mongoose models like this (you can refine but keep the idea):
+
+### User
+
+* `name: String`
+* `email: String` (unique, required)
+* `learningPreference: "video" | "notes" | "flashcards" | "mixed" | null`
+* `academicHistory: [{ subject: String, grade: String }]`
+* `completedCourses: [ObjectId of Course]`
+* Timestamps.
+
+### Course
+
+* `title: String`
+* `description: String`
+* `level: "beginner" | "intermediate" | "advanced"`
+* `tags: [String]` (e.g. ["programming", "cs", "data"])
+* `content: [{ type: "video" | "note" | "flashcard", title, description, url?, text? }]`
+
+You can add a simple `Quiz` model if needed but it’s okay if quizzes are generated on the fly and not stored.
+
+---
+
+## 3. Backend API specification
+
+Create an Express server listening on `process.env.PORT || 4000`, with CORS enabled for `http://localhost:3000`.
+
+Use a `.env` file with:
+
+* `PORT=4000`
+* `MONGO_URI=...` (I will fill in a real MongoDB connection string)
+* `HF_API_KEY=...` (my Hugging Face token)
+* `HF_MODEL=meta-llama/Meta-Llama-3-8B-Instruct` or any good instruct/chat model
+
+### Routes
+
+#### 3.1 Auth
+
+`POST /api/auth/login-or-register`
+
+Body: `{ name, email }`
+
+Logic:
+
+* If user with that email exists → return that user.
+* Else create.
+* Response:
+
+  ```json
+  {
+    "message": "User logged in",
+    "userId": "...",
+    "name": "string",
+    "email": "string",
+    "learningPreference": "video" | "notes" | "flashcards" | "mixed" | null
+  }
+  ```
+
+#### 3.2 User routes
+
+Use a simple header-based mechanism: read `x-user-id` from request headers.
+
+* `PUT /api/user/preference`
+
+  * Header: `x-user-id: <id>`
+  * Body: `{ learningPreference: "video" | "notes" | "flashcards" | "mixed" }`
+  * Save to user.
+
+* `PUT /api/user/academic-history`
+
+  * Header: `x-user-id: <id>`
+  * Body: `{ academicHistory: [{ subject, grade }, ...] }`
+  * Save array to user.
+
+* `GET /api/user/me`
+
+  * Header: `x-user-id: <id>`
+  * Return the full user document (without passwords, we don’t have them anyway).
+
+#### 3.3 Recommendation
+
+`POST /api/recommend/by-user`
+
+Body: `{ userId }`
+
+Logic:
+
+* Load user, load all courses.
+* Use simple rule-based logic:
+
+  * If academic history shows strong grades (A/A*/B) in CS → prioritize tags `programming`, `cs`.
+  * If strong in Math → prioritize tags `data`, `ai`.
+* Return:
+
+  ```json
+  { "recommendations": [ Course, Course, ... ] }
+  ```
+
+#### 3.4 Chatbot (AI)
+
+`POST /api/chat`
+
+Body: `{ userId, message }`
+
+Logic:
+
+* Load user (if `userId` provided) to access:
+
+  * `academicHistory`
+  * `learningPreference`
+* Build a prompt string combining:
+
+  * A short system instruction: “You are a course advisor for an e-learning platform called MindSpark…”
+  * User’s academic history summary (subjects + grades)
+  * Learning preference
+  * The message.
+* Call Hugging Face Inference API endpoint using `fetch`:
+
+  * `POST https://api-inference.huggingface.co/models/${HF_MODEL}`
+  * Headers: `Authorization: Bearer ${HF_API_KEY}`, `Content-Type: application/json`
+  * Body: `{ inputs: prompt, parameters: { max_new_tokens: 350, temperature: 0.7 } }`
+* Extract the generated text and return `{ reply: "..." }`.
+
+#### 3.5 Quiz generation (AI)
+
+`GET /api/quizzes/generate-llm/:courseId?count=5`
+
+Logic:
+
+* Load the course by `courseId`.
+
+* Build a short content summary from course `content` items.
+
+* Create a prompt:
+
+  * Explain to the model to:
+
+    * Generate N MCQs about that topic.
+    * Return **only JSON** (no explanations).
+    * Schema: `[ { "question": "...", "options": ["...","...","...","..."], "correctIndex": 0-3 } ]`.
+
+* Call Hugging Face API the same way.
+
+* Try to parse JSON from the response:
+
+  * Extract the first `[` ... `]` block if there’s extra text.
+  * `JSON.parse` it.
+
+* Return:
+
+  ```json
+  { "topicId": "<courseId>", "questions": [ ... ] }
+  ```
+
+Handle errors gracefully (500 with simple message if JSON parsing fails).
+
+---
+
+## 4. Frontend specification (React only, nice UI)
+
+I want a **clean, modern, pretty UI** using **React + CSS only** (no Tailwind, no UI libraries).
+
+Pages (using `react-router-dom`):
+
+1. `/` – **LoginPage**
+
+   * Card in the center.
+   * Inputs for name and email.
+   * Button “Continue”.
+   * On submit, call `POST /api/auth/login-or-register`.
+   * Save `userId`, `userName` to `localStorage`.
+   * If `learningPreference` exists → redirect to `/dashboard`.
+   * Else → redirect to `/onboarding`.
+
+2. `/onboarding` – **OnboardingPage**
+
+   * “How do you like to learn?” title.
+   * Show cards/buttons for:
+
+     * Video lectures
+     * Reading notes
+     * Flashcards
+     * Mixed
+   * When user selects one and clicks “Go to dashboard”:
+
+     * Call `PUT /api/user/preference` with header `x-user-id`.
+     * Redirect to `/dashboard`.
+
+3. `/dashboard` – **DashboardPage**
+
+   * Navbar with app name and links: Dashboard, Chat, Results (for academic history), etc.
+   * Subtitle: “Based on your academic history and learning preferences.”
+   * On load:
+
+     * Read `userId` from `localStorage`.
+     * Call `POST /api/recommend/by-user`.
+   * Show recommended courses in a grid of cards:
+
+     * Title, description, tags, and a button “Generate Quiz”.
+
+4. `/chat` – **ChatPage**
+
+   * Chat UI with:
+
+     * initial bot message
+     * messages array with roles `user` / `bot`.
+   * Input at bottom; press Enter or button to send.
+   * On send:
+
+     * Call `POST /api/chat` with `{ userId, message }`.
+     * Append bot reply.
+
+5. `/academic-history` – **AcademicHistoryPage**
+
+   * A form/table where user can add multiple rows:
+
+     * Subject
+     * Grade
+   * Buttons:
+
+     * “+ Add subject”
+     * “Save academic history”
+   * On save:
+
+     * Send `PUT /api/user/academic-history` with header `x-user-id`.
+   * On load:
+
+     * Call `GET /api/user/me` with header `x-user-id` and pre-fill rows if data exists.
+
+6. `/quiz/:courseId` – **QuizPage**
+
+   * On load:
+
+     * Call `GET /api/quizzes/generate-llm/:courseId?count=5`.
+   * Show each question with 4 radio buttons.
+   * After clicking submit:
+
+     * Show score (X/Y).
+     * If score ≥ 70%, show a simple “Certificate unlocked” view and a button “View Certificate”.
+
+7. `/certificate/:courseId` – **CertificatePage** (optional)
+
+   * Show a nice “certificate” style page:
+
+     * User name (from localStorage),
+     * Course title (from API),
+     * Date (today’s date),
+     * Decorative border using CSS.
+
+### UI style
+
+* Use a **dark, glassy** look (like a modern dashboard).
+* You can reuse a design like:
+
+  * gradient background,
+  * rounded cards,
+  * simple but elegant fonts.
+* Use a shared CSS file (e.g. `App.css`) with classes like:
+
+  * `.app-root`, `.navbar`, `.card`, `.button-primary`, `.button-ghost`, `.input`, `.chat-bubble`, etc.
+* The UI should feel like a real product, not just raw forms.
+
+---
+
+## 5. Project structure & scripts
+
+Please structure the project clearly, for example:
+
+```text
+root/
+  backend/
+    server.js
+    config/db.js
+    models/
+    routes/
+    services/
+  frontend/
+    src/
+      App.js
+      api.js
+      pages/
+        LoginPage.js
+        OnboardingPage.js
+        DashboardPage.js
+        ChatPage.js
+        AcademicHistoryPage.js
+        QuizPage.js
+        CertificatePage.js
+      App.css
+```
+
+And create NPM scripts such as:
+
+* In backend `package.json`:
+
+  * `"start": "node server.js"`
+  * `"dev": "nodemon server.js"`
+* In frontend `package.json`:
+
+  * `"start": "react-scripts start"`
+  * `"build": "react-scripts build"`
+
+You can also set up a combined `concurrently` script if you want, but not required.
+
+---
+
+## 6. What I need from you
+
+1. Generate **all the code** for this full app:
+
+   * Backend (Node + Express + Mongo + Hugging Face integration)
+   * Frontend (React + CSS, with the pages described)
+2. Include:
+
+   * Example `.env` structure.
+   * Instructions at the end: how to run backend and frontend locally.
+3. Make sure API routes match exactly what the frontend calls.
+
+Please implement everything as described so I can copy the project into Replit and run it with minimal changes (just filling `.env` values and Mongo URI / HF key).
