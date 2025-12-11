@@ -40,10 +40,12 @@ Preferred communication style: Simple, everyday language.
   - `courses` - stores course catalog with content, tags, and difficulty levels
 
 ### AI Integration
-- **Provider**: Hugging Face Inference API
-- **Model**: Configurable via HF_MODEL env var (defaults to Mixtral-8x7B-Instruct)
+- **Provider**: Hugging Face Router API (router.huggingface.co)
+- **Model**: Configurable via HF_MODEL env var (defaults to meta-llama/Meta-Llama-3-8B-Instruct)
+- **Endpoint**: OpenAI-compatible chat completions API
 - **Usage**: Backend-only calls for chatbot responses and quiz generation
 - **Authentication**: HF_API_KEY environment variable required
+- **Fallback**: Returns friendly fallback responses if AI service is unavailable
 
 ### Key Design Decisions
 
@@ -62,9 +64,10 @@ Preferred communication style: Simple, everyday language.
 - **Drizzle ORM**: Schema management and query building
 
 ### AI Services
-- **Hugging Face Inference API**: Required for chatbot and quiz generation
-  - HF_API_KEY: API key for authentication
-  - HF_MODEL: Optional model override (default: mistralai/Mixtral-8x7B-Instruct-v0.1)
+- **Hugging Face Router API**: Required for chatbot and quiz generation
+  - HF_API_KEY: API key for authentication (requires "Inference Providers" permission)
+  - HF_MODEL: Optional model override (default: meta-llama/Meta-Llama-3-8B-Instruct)
+  - API Endpoint: https://router.huggingface.co/v1/chat/completions
 
 ### Frontend Libraries
 - **Radix UI**: Accessible component primitives (dialogs, dropdowns, forms, etc.)

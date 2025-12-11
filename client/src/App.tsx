@@ -11,6 +11,7 @@ import ChatPage from "@/pages/chat";
 import AcademicHistoryPage from "@/pages/academic-history";
 import QuizPage from "@/pages/quiz";
 import CertificatePage from "@/pages/certificate";
+import CourseDetailPage from "@/pages/course-detail";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/dashboard" component={DashboardPage} />
       <Route path="/chat" component={ChatPage} />
       <Route path="/academic-history" component={AcademicHistoryPage} />
+      <Route path="/course/:courseId" component={CourseDetailPage} />
       <Route path="/quiz/:courseId" component={QuizPage} />
       <Route path="/certificate/:courseId" component={CertificatePage} />
       <Route component={NotFound} />

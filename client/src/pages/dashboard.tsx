@@ -51,14 +51,25 @@ function CourseCard({ course }: { course: Course }) {
         </Badge>
       </div>
       
-      <Button
-        onClick={() => setLocation(`/quiz/${course.id}`)}
-        className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white"
-        data-testid={`button-quiz-${course.id}`}
-      >
-        <Play className="w-4 h-4 mr-2" />
-        Generate Quiz
-      </Button>
+      <div className="flex flex-col gap-2">
+        <Button
+          onClick={() => setLocation(`/course/${course.id}`)}
+          variant="outline"
+          className="w-full border-white/20 text-white"
+          data-testid={`button-view-${course.id}`}
+        >
+          <BookOpen className="w-4 h-4 mr-2" />
+          View Course
+        </Button>
+        <Button
+          onClick={() => setLocation(`/quiz/${course.id}`)}
+          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white"
+          data-testid={`button-quiz-${course.id}`}
+        >
+          <Play className="w-4 h-4 mr-2" />
+          Take Quiz
+        </Button>
+      </div>
     </GlassCard>
   );
 }

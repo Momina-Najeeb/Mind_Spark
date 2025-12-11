@@ -1,0 +1,272 @@
+import { useEffect } from "react";
+import { useLocation, useParams, Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { Navbar } from "@/components/navbar";
+import { GlassCard } from "@/components/glass-card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  ArrowLeft, 
+  Play, 
+  BookOpen, 
+  Layers,
+  PlayCircle,
+  FileText,
+  Brain
+} from "lucide-react";
+import { getUserId } from "@/lib/auth";
+import type { Course } from "@shared/schema";
+
+function ContentCard({ 
+  type, 
+  title, 
+  description 
+}: { 
+  type: string; 
+  title: string; 
+  description?: string;
+}) {
+  const getIcon = () => {
+    switch (type) {
+      case "video":
+        return <PlayCircle className="w-8 h-8 text-purple-400" />;
+      case "note":
+        return <FileText className="w-8 h-8 text-blue-400" />;
+      case "flashcard":
+        return <Brain className="w-8 h-8 text-green-400" />;
+      default:
+        return <BookOpen className="w-8 h-8 text-white/60" />;
+    }
+  };
+
+  const getTypeLabel = () => {
+    switch (type) {
+      case "video":
+        return "Video Lecture";
+      case "note":
+        return "Reading Notes";
+      case "flashcard":
+        return "Flashcard";
+      default:
+        return "Content";
+    }
+  };
+
+  return (
+    <GlassCard className="p-6 hover-elevate cursor-pointer" data-testid={`content-${type}-${title.replace(/\s+/g, '-').toLowerCase()}`}>
+      <div className="flex items-start gap-4">
+        <div className="p-3 rounded-xl bg-white/5">
+          {getIcon()}
+        </div>
+        <div className="flex-1">
+          <Badge variant="secondary" className="mb-2 bg-white/10 text-white/70 border-0">
+            {getTypeLabel()}
+          </Badge>
+          <h3 className="text-lg font-semibold text-white mb-1">{title}</h3>
+          {description && (
+            <p className="text-white/60 text-sm">{description}</p>
+          )}
+        </div>
+      </div>
+    </GlassCard>
+  );
+}
+
+export default function CourseDetailPage() {
+  const [, setLocation] = useLocation();
+  const params = useParams<{ courseId: string }>();
+  const courseId = params.courseId;
+  const userId = getUserId();
+
+  useEffect(() => {
+    if (!userId) {
+      setLocation("/");
+    }
+  }, [userId, setLocation]);
+
+  const { data: course, isLoading } = useQuery<Course>({
+    queryKey: ["/api/courses", courseId],
+    queryFn: async () => {
+      const response = await fetch(`/api/courses/${courseId}`);
+      if (!response.ok) throw new Error("Failed to fetch course");
+      return response.json();
+    },
+    enabled: !!courseId,
+  });
+
+  if (!userId) return null;
+
+  const videos = course?.content?.filter(c => c.type === "video") || [];
+  const notes = course?.content?.filter(c => c.type === "note") || [];
+  const flashcards = course?.content?.filter(c => c.type === "flashcard") || [];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
+      <Navbar />
+      
+      <main className="relative z-10 container mx-auto px-4 py-8">
+        <div className="mb-6">
+          <Link href="/dashboard">
+            <Button variant="ghost" className="text-white/70 mb-4" data-testid="button-back">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Dashboard
+            </Button>
+          </Link>
+        </div>
+
+        {isLoading ? (
+          <div className="space-y-6">
+            <Skeleton className="h-12 w-3/4 bg-white/10" />
+            <Skeleton className="h-6 w-full bg-white/10" />
+            <Skeleton className="h-64 w-full bg-white/10" />
+          </div>
+        ) : course ? (
+          <>
+            <GlassCard className="p-8 mb-8">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                <div className="flex-1">
+                  <div 
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4"
+                    style={{ backgroundColor: (course.iconColor || "#8b5cf6") + "20" }}
+                  >
+                    <BookOpen className="w-8 h-8" style={{ color: course.iconColor || "#8b5cf6" }} />
+                  </div>
+                  <h1 className="text-3xl font-bold text-white mb-3" data-testid="text-course-title">
+                    {course.title}
+                  </h1>
+                  <p className="text-white/70 text-lg mb-4" data-testid="text-course-description">
+                    {course.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {(course.tags || []).map((tag, index) => (
+                      <Badge 
+                        key={index} 
+                        variant="secondary" 
+                        className="bg-purple-500/20 text-purple-300 border-0"
+                      >
+                        {tag}
+                      </Badge>
+                    ))}
+                    <Badge variant="outline" className="text-white/60 border-white/20">
+                      {course.level}
+                    </Badge>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-3">
+                  <Button
+                    onClick={() => setLocation(`/quiz/${course.id}`)}
+                    className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white"
+                    data-testid="button-start-quiz"
+                  >
+                    <Play className="w-4 h-4 mr-2" />
+                    Take Quiz
+                  </Button>
+                </div>
+              </div>
+            </GlassCard>
+
+            <Tabs defaultValue="all" className="space-y-6">
+              <TabsList className="bg-white/5 border border-white/10">
+                <TabsTrigger value="all" className="data-[state=active]:bg-purple-600" data-testid="tab-all">
+                  <Layers className="w-4 h-4 mr-2" />
+                  All Content
+                </TabsTrigger>
+                <TabsTrigger value="videos" className="data-[state=active]:bg-purple-600" data-testid="tab-videos">
+                  <PlayCircle className="w-4 h-4 mr-2" />
+                  Videos ({videos.length})
+                </TabsTrigger>
+                <TabsTrigger value="notes" className="data-[state=active]:bg-purple-600" data-testid="tab-notes">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Notes ({notes.length})
+                </TabsTrigger>
+                <TabsTrigger value="flashcards" className="data-[state=active]:bg-purple-600" data-testid="tab-flashcards">
+                  <Brain className="w-4 h-4 mr-2" />
+                  Flashcards ({flashcards.length})
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="all" className="space-y-4">
+                {(course.content || []).length === 0 ? (
+                  <GlassCard className="p-8 text-center">
+                    <BookOpen className="w-12 h-12 text-white/40 mx-auto mb-4" />
+                    <p className="text-white/60">No content available for this course yet.</p>
+                  </GlassCard>
+                ) : (
+                  (course.content || []).map((content, index) => (
+                    <ContentCard
+                      key={index}
+                      type={content.type}
+                      title={content.title}
+                      description={content.description || content.text}
+                    />
+                  ))
+                )}
+              </TabsContent>
+
+              <TabsContent value="videos" className="space-y-4">
+                {videos.length === 0 ? (
+                  <GlassCard className="p-8 text-center">
+                    <PlayCircle className="w-12 h-12 text-white/40 mx-auto mb-4" />
+                    <p className="text-white/60">No video lectures available.</p>
+                  </GlassCard>
+                ) : (
+                  videos.map((content, index) => (
+                    <ContentCard
+                      key={index}
+                      type={content.type}
+                      title={content.title}
+                      description={content.description || content.text}
+                    />
+                  ))
+                )}
+              </TabsContent>
+
+              <TabsContent value="notes" className="space-y-4">
+                {notes.length === 0 ? (
+                  <GlassCard className="p-8 text-center">
+                    <FileText className="w-12 h-12 text-white/40 mx-auto mb-4" />
+                    <p className="text-white/60">No reading notes available.</p>
+                  </GlassCard>
+                ) : (
+                  notes.map((content, index) => (
+                    <ContentCard
+                      key={index}
+                      type={content.type}
+                      title={content.title}
+                      description={content.description || content.text}
+                    />
+                  ))
+                )}
+              </TabsContent>
+
+              <TabsContent value="flashcards" className="space-y-4">
+                {flashcards.length === 0 ? (
+                  <GlassCard className="p-8 text-center">
+                    <Brain className="w-12 h-12 text-white/40 mx-auto mb-4" />
+                    <p className="text-white/60">No flashcards available.</p>
+                  </GlassCard>
+                ) : (
+                  flashcards.map((content, index) => (
+                    <ContentCard
+                      key={index}
+                      type={content.type}
+                      title={content.title}
+                      description={content.description || content.text}
+                    />
+                  ))
+                )}
+              </TabsContent>
+            </Tabs>
+          </>
+        ) : (
+          <GlassCard className="p-8 text-center">
+            <p className="text-white/60">Course not found.</p>
+          </GlassCard>
+        )}
+      </main>
+    </div>
+  );
+}
