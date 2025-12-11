@@ -14,7 +14,12 @@ import { ZodError } from "zod";
 const HF_API_KEY = process.env.HF_API_KEY;
 const HF_MODEL = process.env.HF_MODEL || "meta-llama/Meta-Llama-3-8B-Instruct";
 
-async function callHuggingFaceAPI(prompt: string): Promise<string> {
+interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+async function callHuggingFaceAPI(messages: ChatMessage[], maxTokens: number = 300): Promise<string> {
   if (!HF_API_KEY) {
     throw new Error("HF_API_KEY is not configured");
   }
@@ -29,8 +34,8 @@ async function callHuggingFaceAPI(prompt: string): Promise<string> {
       },
       body: JSON.stringify({
         model: HF_MODEL,
-        messages: [{ role: "user", content: prompt }],
-        max_tokens: 500,
+        messages,
+        max_tokens: maxTokens,
         temperature: 0.7,
       }),
     }
@@ -312,15 +317,14 @@ User Profile:
         }
       }
 
-      const prompt = `<s>[INST] You are a helpful course advisor for MindSpark, an e-learning platform for university students. You help students discover courses based on their interests, academic strengths, and career goals.
+      const systemPrompt = `You are a concise course advisor for MindSpark e-learning platform. Give short, direct answers (2-4 sentences max). Only recommend specific courses when asked. Be helpful but brief.${userContext ? `\n\nUser context:${userContext}` : ""}`;
 
-${userContext}
+      const messages: ChatMessage[] = [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: data.message }
+      ];
 
-Student's question: ${data.message}
-
-Provide a helpful, personalized response. Be encouraging and specific with course recommendations when relevant. Keep your response concise (2-3 paragraphs max). [/INST]`;
-
-      const reply = await callHuggingFaceAPI(prompt);
+      const reply = await callHuggingFaceAPI(messages, 150);
       res.json({ reply });
     } catch (error) {
       if (error instanceof ZodError) {
@@ -349,22 +353,17 @@ Provide a helpful, personalized response. Be encouraging and specific with cours
         .map((c) => `${c.title}: ${c.description || c.text || ""}`)
         .join("\n");
 
-      const prompt = `<s>[INST] Generate exactly ${count} multiple choice questions about the following course topic. The course is "${course.title}" which covers: ${course.description}
+      const systemPrompt = `You are a quiz generator. Return ONLY valid JSON with no other text. Generate multiple choice questions in this exact format:
+[{"question": "...", "options": ["A", "B", "C", "D"], "correctIndex": 0}]`;
 
-${contentSummary ? `Content overview:\n${contentSummary}` : ""}
+      const userPrompt = `Generate ${count} questions about "${course.title}": ${course.description}${contentSummary ? `\n\nTopics: ${contentSummary}` : ""}`;
 
-Return ONLY a valid JSON array with no additional text. Each question must follow this exact format:
-[
-  {
-    "question": "What is...",
-    "options": ["Option A", "Option B", "Option C", "Option D"],
-    "correctIndex": 0
-  }
-]
+      const messages: ChatMessage[] = [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt }
+      ];
 
-Make questions educational and relevant to the course topic. Ensure correctIndex is 0-3 corresponding to the correct option. [/INST]`;
-
-      const response = await callHuggingFaceAPI(prompt);
+      const response = await callHuggingFaceAPI(messages, 800);
       
       const jsonMatch = response.match(/\[[\s\S]*\]/);
       if (!jsonMatch) {
