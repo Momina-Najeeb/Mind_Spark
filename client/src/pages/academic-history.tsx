@@ -40,7 +40,7 @@ export default function AcademicHistoryPage() {
   });
 
   useEffect(() => {
-    if (user?.academicHistory && user.academicHistory.length > 0) {
+    if (user?.academicHistory) {
       setEntries(user.academicHistory);
     }
   }, [user]);
