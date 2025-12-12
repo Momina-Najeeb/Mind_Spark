@@ -1,15 +1,18 @@
 import { 
   users, 
   courses,
+  quizResults,
   type User, 
   type InsertUser, 
   type Course,
   type InsertCourse,
+  type QuizResult,
+  type InsertQuizResult,
   type AcademicHistoryEntry,
   type LearningPreference
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -24,6 +27,11 @@ export interface IStorage {
   getAllCourses(): Promise<Course[]>;
   getCourse(id: string): Promise<Course | undefined>;
   createCourse(course: InsertCourse): Promise<Course>;
+  
+  // Quiz result operations
+  saveQuizResult(result: InsertQuizResult): Promise<QuizResult>;
+  getQuizResultsByUser(userId: string): Promise<QuizResult[]>;
+  getQuizResultsByUserAndCourse(userId: string, courseId: string): Promise<QuizResult[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -95,6 +103,30 @@ export class DatabaseStorage implements IStorage {
       .values(insertCourse)
       .returning();
     return course;
+  }
+
+  async saveQuizResult(result: InsertQuizResult): Promise<QuizResult> {
+    const [quizResult] = await db
+      .insert(quizResults)
+      .values(result)
+      .returning();
+    return quizResult;
+  }
+
+  async getQuizResultsByUser(userId: string): Promise<QuizResult[]> {
+    return db
+      .select()
+      .from(quizResults)
+      .where(eq(quizResults.userId, userId))
+      .orderBy(desc(quizResults.completedAt));
+  }
+
+  async getQuizResultsByUserAndCourse(userId: string, courseId: string): Promise<QuizResult[]> {
+    return db
+      .select()
+      .from(quizResults)
+      .where(and(eq(quizResults.userId, userId), eq(quizResults.courseId, courseId)))
+      .orderBy(desc(quizResults.completedAt));
   }
 }
 
