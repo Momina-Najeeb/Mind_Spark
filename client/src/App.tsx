@@ -12,6 +12,7 @@ import AcademicHistoryPage from "@/pages/academic-history";
 import QuizPage from "@/pages/quiz";
 import CertificatePage from "@/pages/certificate";
 import CourseDetailPage from "@/pages/course-detail";
+import ProgressPage from "@/pages/progress";
 
 function Router() {
   return (
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/course/:courseId" component={CourseDetailPage} />
       <Route path="/quiz/:courseId" component={QuizPage} />
       <Route path="/certificate/:courseId" component={CertificatePage} />
+      <Route path="/progress" component={ProgressPage} />
       <Route component={NotFound} />
     </Switch>
   );

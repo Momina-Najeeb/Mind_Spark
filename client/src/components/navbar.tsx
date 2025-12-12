@@ -5,7 +5,8 @@ import {
   MessageCircle, 
   GraduationCap, 
   LogOut,
-  Sparkles
+  Sparkles,
+  TrendingUp
 } from "lucide-react";
 import { getStoredUser, clearStoredUser } from "@/lib/auth";
 
@@ -21,6 +22,7 @@ export function Navbar() {
   const navItems = [
     { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { path: "/chat", label: "Chat", icon: MessageCircle },
+    { path: "/progress", label: "Progress", icon: TrendingUp },
     { path: "/academic-history", label: "Results", icon: GraduationCap },
   ];
 
