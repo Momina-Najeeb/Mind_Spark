@@ -75,6 +75,18 @@ export default function QuizPage() {
     },
   });
 
+  const saveQuizResultMutation = useMutation({
+    mutationFn: async (data: { score: number; totalQuestions: number; correctAnswers: number; passed: boolean }) => {
+      const response = await apiRequest("POST", "/api/quiz-results", {
+        courseId,
+        ...data,
+      }, {
+        headers: { "x-user-id": userId || "" },
+      });
+      return response.json();
+    },
+  });
+
   const questions = quizData?.questions || [];
   const question = questions[currentQuestion];
   const totalQuestions = questions.length;
@@ -96,8 +108,21 @@ export default function QuizPage() {
       setShowResult(false);
     } else {
       setQuizCompleted(true);
-      const score = calculateScore(newAnswers);
-      if (score >= 70) {
+      const correctAnswers = newAnswers.filter(
+        (answer, index) => answer === questions[index]?.correctIndex
+      ).length;
+      const score = Math.round((correctAnswers / totalQuestions) * 100);
+      const passed = score >= 70;
+      
+      // Save quiz result to database
+      saveQuizResultMutation.mutate({
+        score,
+        totalQuestions,
+        correctAnswers,
+        passed,
+      });
+      
+      if (passed) {
         completeMutation.mutate();
       }
     }
