@@ -6,9 +6,11 @@ import {
   updatePreferenceSchema, 
   updateAcademicHistorySchema,
   chatMessageSchema,
+  insertQuizResultSchema,
   type Course,
   type AcademicHistoryEntry
 } from "@shared/schema";
+import { z } from "zod";
 import { ZodError } from "zod";
 
 const HF_API_KEY = process.env.HF_API_KEY;
@@ -418,6 +420,77 @@ User Profile:
           }
         ]
       });
+    }
+  });
+
+  // Save quiz result
+  app.post("/api/quiz-results", async (req: Request, res: Response) => {
+    try {
+      const userId = getUserIdFromHeader(req);
+      if (!userId) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+
+      const saveQuizResultSchema = z.object({
+        courseId: z.string(),
+        score: z.number().min(0).max(100),
+        totalQuestions: z.number().min(1),
+        correctAnswers: z.number().min(0),
+        passed: z.boolean(),
+      });
+
+      const data = saveQuizResultSchema.parse(req.body);
+      
+      const result = await storage.saveQuizResult({
+        userId,
+        courseId: data.courseId,
+        score: data.score,
+        totalQuestions: data.totalQuestions,
+        correctAnswers: data.correctAnswers,
+        passed: data.passed ? "true" : "false",
+      });
+
+      res.json(result);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ error: "Invalid input", details: error.errors });
+      } else {
+        console.error("Save quiz result error:", error);
+        res.status(500).json({ error: "Internal server error" });
+      }
+    }
+  });
+
+  // Get quiz results for user
+  app.get("/api/quiz-results", async (req: Request, res: Response) => {
+    try {
+      const userId = getUserIdFromHeader(req);
+      if (!userId) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+
+      const results = await storage.getQuizResultsByUser(userId);
+      res.json(results);
+    } catch (error) {
+      console.error("Get quiz results error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get quiz results for specific course
+  app.get("/api/quiz-results/:courseId", async (req: Request, res: Response) => {
+    try {
+      const userId = getUserIdFromHeader(req);
+      if (!userId) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+
+      const { courseId } = req.params;
+      const results = await storage.getQuizResultsByUserAndCourse(userId, courseId);
+      res.json(results);
+    } catch (error) {
+      console.error("Get course quiz results error:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
