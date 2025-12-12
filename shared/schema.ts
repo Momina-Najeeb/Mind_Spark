@@ -66,6 +66,18 @@ export const coursesRelations = relations(courses, ({ many }) => ({
   // Relations can be added here if needed
 }));
 
+// Quiz results table
+export const quizResults = pgTable("quiz_results", {
+  id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id", { length: 36 }).notNull(),
+  courseId: varchar("course_id", { length: 36 }).notNull(),
+  score: integer("score").notNull(),
+  totalQuestions: integer("total_questions").notNull(),
+  correctAnswers: integer("correct_answers").notNull(),
+  passed: text("passed").notNull().default("false"),
+  completedAt: timestamp("completed_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -75,6 +87,11 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export const insertCourseSchema = createInsertSchema(courses).omit({
   id: true,
   createdAt: true,
+});
+
+export const insertQuizResultSchema = createInsertSchema(quizResults).omit({
+  id: true,
+  completedAt: true,
 });
 
 // Login schema
@@ -104,6 +121,8 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertCourse = z.infer<typeof insertCourseSchema>;
 export type Course = typeof courses.$inferSelect;
+export type InsertQuizResult = z.infer<typeof insertQuizResultSchema>;
+export type QuizResult = typeof quizResults.$inferSelect;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type UpdatePreferenceInput = z.infer<typeof updatePreferenceSchema>;
 export type UpdateAcademicHistoryInput = z.infer<typeof updateAcademicHistorySchema>;
