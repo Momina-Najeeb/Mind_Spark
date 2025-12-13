@@ -145,7 +145,7 @@ export default function CourseDetailPage() {
                       <Badge 
                         key={index} 
                         variant="secondary" 
-                        className="bg-amber-500/20 text-amber-300 border-0"
+                        className="bg-amber-500/20 text-foreground border-0"
                       >
                         {tag}
                       </Badge>
