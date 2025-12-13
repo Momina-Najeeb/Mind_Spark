@@ -32,7 +32,7 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/dashboard">
             <div className="flex items-center cursor-pointer">
-              <img src={logoImage} alt="MindSpark E-Learning" className="h-12 w-auto rounded-lg" data-testid="text-brand" />
+              <img src={logoImage} alt="MindSpark E-Learning" className="h-12 w-auto" data-testid="text-brand" />
             </div>
           </Link>
 

@@ -64,7 +64,7 @@ export default function LoginPage() {
       
       <GlassCard className="w-full max-w-md p-8 relative z-10">
         <div className="text-center mb-8">
-          <img src={logoImage} alt="MindSpark E-Learning" className="h-40 w-auto mx-auto mb-4 rounded-xl" data-testid="text-title" />
+          <img src={logoImage} alt="MindSpark E-Learning" className="h-40 w-auto mx-auto mb-4" data-testid="text-title" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">

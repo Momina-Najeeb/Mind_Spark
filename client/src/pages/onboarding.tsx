@@ -95,7 +95,7 @@ export default function OnboardingPage() {
       
       <div className="w-full max-w-4xl relative z-10">
         <div className="text-center mb-8">
-          <img src={logoImage} alt="MindSpark E-Learning" className="h-24 w-auto mx-auto mb-4 rounded-xl" />
+          <img src={logoImage} alt="MindSpark E-Learning" className="h-24 w-auto mx-auto mb-4" />
           <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3" data-testid="text-title">
             How do you like to learn?
           </h1>
