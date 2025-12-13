@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { 
   BookOpen, 
   Play, 
+  Sparkles,
   GraduationCap,
   TrendingUp
 } from "lucide-react";
