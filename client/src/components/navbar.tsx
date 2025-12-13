@@ -5,10 +5,10 @@ import {
   MessageCircle, 
   GraduationCap, 
   LogOut,
-  Sparkles,
   TrendingUp
 } from "lucide-react";
 import { getStoredUser, clearStoredUser } from "@/lib/auth";
+import logoImage from "@assets/image_1765651936704.png";
 
 export function Navbar() {
   const [location, setLocation] = useLocation();
@@ -32,12 +32,13 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/dashboard">
             <div className="flex items-center gap-2 cursor-pointer">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-white" />
+              <img src={logoImage} alt="MindSpark" className="h-10 w-auto" />
+              <div className="flex flex-col">
+                <span className="font-bold text-lg text-white leading-tight" data-testid="text-brand">
+                  MINDSPARK
+                </span>
+                <span className="text-xs text-white/60 tracking-wider">E-LEARNING</span>
               </div>
-              <span className="font-semibold text-lg text-white" data-testid="text-brand">
-                MindSpark
-              </span>
             </div>
           </Link>
 
