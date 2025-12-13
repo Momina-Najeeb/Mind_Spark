@@ -144,7 +144,8 @@ function CourseEditor({
   const { toast } = useToast();
   const [title, setTitle] = useState(course.title);
   const [description, setDescription] = useState(course.description);
-  const [level, setLevel] = useState(course.level);
+  const normalizedLevel = course.level.charAt(0).toUpperCase() + course.level.slice(1).toLowerCase();
+  const [level, setLevel] = useState(normalizedLevel);
   const [content, setContent] = useState<ContentItem[]>(
     (course.content || []).map(c => ({
       type: c.type as "video" | "note" | "flashcard",
@@ -161,6 +162,7 @@ function CourseEditor({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/courses"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/courses", course.id] });
       toast({
         title: "Course updated",
         description: "The course has been saved successfully.",
