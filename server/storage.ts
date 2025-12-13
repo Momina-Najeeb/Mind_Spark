@@ -27,6 +27,7 @@ export interface IStorage {
   getAllCourses(): Promise<Course[]>;
   getCourse(id: string): Promise<Course | undefined>;
   createCourse(course: InsertCourse): Promise<Course>;
+  updateCourse(id: string, data: Partial<InsertCourse>): Promise<Course | undefined>;
   
   // Quiz result operations
   saveQuizResult(result: InsertQuizResult): Promise<QuizResult>;
@@ -103,6 +104,15 @@ export class DatabaseStorage implements IStorage {
       .values(insertCourse)
       .returning();
     return course;
+  }
+
+  async updateCourse(id: string, data: Partial<InsertCourse>): Promise<Course | undefined> {
+    const [course] = await db
+      .update(courses)
+      .set(data)
+      .where(eq(courses.id, id))
+      .returning();
+    return course || undefined;
   }
 
   async saveQuizResult(result: InsertQuizResult): Promise<QuizResult> {

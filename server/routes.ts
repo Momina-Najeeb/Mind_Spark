@@ -272,6 +272,24 @@ export async function registerRoutes(
     }
   });
 
+  app.put("/api/courses/:id", async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      
+      const course = await storage.updateCourse(id, updateData);
+      
+      if (!course) {
+        return res.status(404).json({ error: "Course not found" });
+      }
+
+      res.json(course);
+    } catch (error) {
+      console.error("Update course error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   app.post("/api/recommend/by-user", async (req: Request, res: Response) => {
     try {
       const { userId } = req.body;
