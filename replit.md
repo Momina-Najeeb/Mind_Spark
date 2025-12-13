@@ -5,7 +5,7 @@
 MindSpark is a full-stack personalized e-learning web application designed for university students. The platform provides AI-powered course recommendations, interactive quizzes, and personalized learning paths based on user preferences and academic history. Key features include:
 
 - **Personalized Learning Preferences**: Users select their preferred learning style (video lectures, reading notes, flashcards, or mixed) during onboarding
-- **Simple Authentication**: Email-based login without passwords - creates or retrieves user by email
+- **Password Authentication**: Email and password-based login with bcrypt hashing - creates new users or verifies existing ones
 - **AI Chatbot**: Course advisor powered by Hugging Face Inference API for personalized recommendations
 - **Quiz Generation**: AI-generated quizzes based on course content
 - **Course Catalog**: Pre-seeded courses covering programming, data science, machine learning, and web development
