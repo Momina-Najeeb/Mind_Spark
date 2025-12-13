@@ -9,10 +9,10 @@ import {
   Layers, 
   Shuffle, 
   ArrowRight, 
-  Loader2,
-  Sparkles 
+  Loader2
 } from "lucide-react";
 import { getStoredUser, setStoredUser, getUserId } from "@/lib/auth";
+import logoImage from "@assets/image_1765653181679.png";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -95,9 +95,7 @@ export default function OnboardingPage() {
       
       <div className="w-full max-w-4xl relative z-10">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-amber-500/30">
-            <Sparkles className="w-8 h-8 text-white" />
-          </div>
+          <img src={logoImage} alt="MindSpark E-Learning" className="h-24 w-auto mx-auto mb-4 rounded-xl" />
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-3" data-testid="text-title">
             How do you like to learn?
           </h1>

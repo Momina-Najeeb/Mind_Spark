@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { GlassCard } from "@/components/glass-card";
 import { Mail, User, ArrowRight, Loader2 } from "lucide-react";
 import { setStoredUser } from "@/lib/auth";
-import logoImage from "@assets/image_1765651936704.png";
+import logoImage from "@assets/image_1765653181679.png";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -64,13 +64,7 @@ export default function LoginPage() {
       
       <GlassCard className="w-full max-w-md p-8 relative z-10">
         <div className="text-center mb-8">
-          <img src={logoImage} alt="MindSpark" className="h-24 w-auto mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-white mb-2" data-testid="text-title">
-            MINDSPARK
-          </h1>
-          <p className="text-white/60 tracking-wider" data-testid="text-subtitle">
-            E-LEARNING
-          </p>
+          <img src={logoImage} alt="MindSpark E-Learning" className="h-40 w-auto mx-auto mb-4 rounded-xl" data-testid="text-title" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
