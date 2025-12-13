@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -9,11 +9,11 @@ import {
   Layers, 
   Shuffle, 
   ArrowRight, 
-  Loader2
+  Loader2,
+  Sparkles 
 } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
-import mindsparkLogo from "@assets/image_1765644440585.png";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { getStoredUser, setStoredUser, getUserId } from "@/lib/auth";
+import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -51,22 +51,21 @@ const learningOptions = [
 export default function OnboardingPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { user, isLoading, isAuthenticated } = useAuth();
   const [selected, setSelected] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      window.location.href = "/api/login";
-    }
-  }, [isLoading, isAuthenticated]);
 
   const preferenceMutation = useMutation({
     mutationFn: async (preference: string) => {
-      const response = await apiRequest("PUT", "/api/user/preference", { learningPreference: preference });
+      const userId = getUserId();
+      const response = await apiRequest("PUT", "/api/user/preference", { learningPreference: preference }, {
+        headers: { "x-user-id": userId || "" },
+      });
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      const user = getStoredUser();
+      if (user && selected) {
+        setStoredUser({ ...user, learningPreference: selected });
+      }
       setLocation("/dashboard");
     },
     onError: (error) => {
@@ -90,27 +89,15 @@ export default function OnboardingPage() {
     preferenceMutation.mutate(selected);
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) return null;
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
       
       <div className="w-full max-w-4xl relative z-10">
         <div className="text-center mb-8">
-          <img 
-            src={mindsparkLogo} 
-            alt="MindSpark" 
-            className="w-20 h-20 object-contain mx-auto mb-4"
-          />
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-purple-500/30">
+            <Sparkles className="w-8 h-8 text-white" />
+          </div>
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-3" data-testid="text-title">
             How do you like to learn?
           </h1>

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, jsonb, timestamp, index } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -33,29 +33,15 @@ export const quizQuestionSchema = z.object({
 });
 export type QuizQuestion = z.infer<typeof quizQuestionSchema>;
 
-// Session storage table for Replit Auth
-export const sessions = pgTable(
-  "sessions",
-  {
-    sid: varchar("sid").primaryKey(),
-    sess: jsonb("sess").notNull(),
-    expire: timestamp("expire").notNull(),
-  },
-  (table) => [index("IDX_session_expire").on(table.expire)],
-);
-
-// Users table - updated for Replit Auth
+// Users table
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
+  id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
   learningPreference: text("learning_preference"),
   academicHistory: jsonb("academic_history").$type<AcademicHistoryEntry[]>().default([]),
   completedCourses: jsonb("completed_courses").$type<string[]>().default([]),
   createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // Courses table
@@ -92,14 +78,10 @@ export const quizResults = pgTable("quiz_results", {
   completedAt: timestamp("completed_at").defaultNow(),
 });
 
-// Upsert user type for Replit Auth
-export type UpsertUser = typeof users.$inferInsert;
-
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
-  updatedAt: true,
 });
 
 export const insertCourseSchema = createInsertSchema(courses).omit({
@@ -110,6 +92,12 @@ export const insertCourseSchema = createInsertSchema(courses).omit({
 export const insertQuizResultSchema = createInsertSchema(quizResults).omit({
   id: true,
   completedAt: true,
+});
+
+// Login schema
+export const loginSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Valid email is required"),
 });
 
 // Update preference schema
@@ -135,6 +123,7 @@ export type InsertCourse = z.infer<typeof insertCourseSchema>;
 export type Course = typeof courses.$inferSelect;
 export type InsertQuizResult = z.infer<typeof insertQuizResultSchema>;
 export type QuizResult = typeof quizResults.$inferSelect;
+export type LoginInput = z.infer<typeof loginSchema>;
 export type UpdatePreferenceInput = z.infer<typeof updatePreferenceSchema>;
 export type UpdateAcademicHistoryInput = z.infer<typeof updateAcademicHistorySchema>;
 export type ChatMessageInput = z.infer<typeof chatMessageSchema>;

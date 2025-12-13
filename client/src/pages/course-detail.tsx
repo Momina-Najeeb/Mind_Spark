@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useLocation, useParams, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
@@ -14,82 +14,20 @@ import {
   Layers,
   PlayCircle,
   FileText,
-  Brain,
-  X,
-  Loader2
+  Brain
 } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
-import type { Course, CourseContent } from "@shared/schema";
-
-function extractYouTubeId(url: string): string | null {
-  if (!url) return null;
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\s?]+)/,
-    /^([a-zA-Z0-9_-]{11})$/
-  ];
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
-  }
-  return null;
-}
-
-function VideoPlayer({ 
-  url, 
-  title, 
-  onClose 
-}: { 
-  url: string; 
-  title: string;
-  onClose: () => void;
-}) {
-  const videoId = extractYouTubeId(url);
-  
-  if (!videoId) {
-    return (
-      <GlassCard className="p-6">
-        <p className="text-white/60">Invalid video URL</p>
-      </GlassCard>
-    );
-  }
-
-  return (
-    <GlassCard className="p-4" data-testid="video-player">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-white">{title}</h3>
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          onClick={onClose}
-          className="text-white/60"
-          data-testid="button-close-video"
-        >
-          <X className="w-5 h-5" />
-        </Button>
-      </div>
-      <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black">
-        <iframe
-          src={`https://www.youtube.com/embed/${videoId}`}
-          title={title}
-          className="absolute inset-0 w-full h-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          data-testid="youtube-iframe"
-        />
-      </div>
-    </GlassCard>
-  );
-}
+import { getUserId } from "@/lib/auth";
+import type { Course } from "@shared/schema";
 
 function ContentCard({ 
-  content,
-  onPlayVideo
+  type, 
+  title, 
+  description 
 }: { 
-  content: CourseContent;
-  onPlayVideo?: (content: CourseContent) => void;
+  type: string; 
+  title: string; 
+  description?: string;
 }) {
-  const { type, title, description, text, url } = content;
-  
   const getIcon = () => {
     switch (type) {
       case "video":
@@ -116,38 +54,19 @@ function ContentCard({
     }
   };
 
-  const handleClick = () => {
-    if (type === "video" && url && onPlayVideo) {
-      onPlayVideo(content);
-    }
-  };
-
-  const hasVideo = type === "video" && url && extractYouTubeId(url);
-
   return (
-    <GlassCard 
-      className={`p-6 ${hasVideo ? "hover-elevate cursor-pointer" : ""}`} 
-      data-testid={`content-${type}-${title.replace(/\s+/g, '-').toLowerCase()}`}
-      onClick={handleClick}
-    >
+    <GlassCard className="p-6 hover-elevate cursor-pointer" data-testid={`content-${type}-${title.replace(/\s+/g, '-').toLowerCase()}`}>
       <div className="flex items-start gap-4">
         <div className="p-3 rounded-xl bg-white/5">
           {getIcon()}
         </div>
         <div className="flex-1">
-          <div className="flex items-center gap-2 mb-2">
-            <Badge variant="secondary" className="bg-white/10 text-white/70 border-0">
-              {getTypeLabel()}
-            </Badge>
-            {hasVideo && (
-              <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 border-0">
-                Click to Play
-              </Badge>
-            )}
-          </div>
+          <Badge variant="secondary" className="mb-2 bg-white/10 text-white/70 border-0">
+            {getTypeLabel()}
+          </Badge>
           <h3 className="text-lg font-semibold text-white mb-1">{title}</h3>
-          {(description || text) && (
-            <p className="text-white/60 text-sm whitespace-pre-wrap">{description || text}</p>
+          {description && (
+            <p className="text-white/60 text-sm">{description}</p>
           )}
         </div>
       </div>
@@ -159,38 +78,25 @@ export default function CourseDetailPage() {
   const [, setLocation] = useLocation();
   const params = useParams<{ courseId: string }>();
   const courseId = params.courseId;
-  const { isLoading: authLoading, isAuthenticated } = useAuth();
-  const [activeVideo, setActiveVideo] = useState<CourseContent | null>(null);
+  const userId = getUserId();
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      window.location.href = "/api/login";
+    if (!userId) {
+      setLocation("/");
     }
-  }, [authLoading, isAuthenticated]);
+  }, [userId, setLocation]);
 
   const { data: course, isLoading } = useQuery<Course>({
     queryKey: ["/api/courses", courseId],
     queryFn: async () => {
-      const response = await fetch(`/api/courses/${courseId}`, { credentials: "include" });
+      const response = await fetch(`/api/courses/${courseId}`);
       if (!response.ok) throw new Error("Failed to fetch course");
       return response.json();
     },
-    enabled: !!courseId && isAuthenticated,
+    enabled: !!courseId,
   });
 
-  const handlePlayVideo = (content: CourseContent) => {
-    setActiveVideo(content);
-  };
-
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) return null;
+  if (!userId) return null;
 
   const videos = course?.content?.filter(c => c.type === "video") || [];
   const notes = course?.content?.filter(c => c.type === "note") || [];
@@ -282,16 +188,6 @@ export default function CourseDetailPage() {
                 </TabsTrigger>
               </TabsList>
 
-              {activeVideo && activeVideo.url && (
-                <div className="mb-6">
-                  <VideoPlayer
-                    url={activeVideo.url}
-                    title={activeVideo.title}
-                    onClose={() => setActiveVideo(null)}
-                  />
-                </div>
-              )}
-
               <TabsContent value="all" className="space-y-4">
                 {(course.content || []).length === 0 ? (
                   <GlassCard className="p-8 text-center">
@@ -302,8 +198,9 @@ export default function CourseDetailPage() {
                   (course.content || []).map((content, index) => (
                     <ContentCard
                       key={index}
-                      content={content}
-                      onPlayVideo={handlePlayVideo}
+                      type={content.type}
+                      title={content.title}
+                      description={content.description || content.text}
                     />
                   ))
                 )}
@@ -319,8 +216,9 @@ export default function CourseDetailPage() {
                   videos.map((content, index) => (
                     <ContentCard
                       key={index}
-                      content={content}
-                      onPlayVideo={handlePlayVideo}
+                      type={content.type}
+                      title={content.title}
+                      description={content.description || content.text}
                     />
                   ))
                 )}
@@ -336,8 +234,9 @@ export default function CourseDetailPage() {
                   notes.map((content, index) => (
                     <ContentCard
                       key={index}
-                      content={content}
-                      onPlayVideo={handlePlayVideo}
+                      type={content.type}
+                      title={content.title}
+                      description={content.description || content.text}
                     />
                   ))
                 )}
@@ -353,8 +252,9 @@ export default function CourseDetailPage() {
                   flashcards.map((content, index) => (
                     <ContentCard
                       key={index}
-                      content={content}
-                      onPlayVideo={handlePlayVideo}
+                      type={content.type}
+                      title={content.title}
+                      description={content.description || content.text}
                     />
                   ))
                 )}

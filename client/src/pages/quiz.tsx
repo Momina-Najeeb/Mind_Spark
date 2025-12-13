@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "wouter";
+import { useLocation, useParams, Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { GlassCard } from "@/components/glass-card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { 
   CheckCircle2, 
   XCircle, 
@@ -15,7 +16,7 @@ import {
   Loader2,
   BookOpen
 } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
+import { getUserId } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 import type { QuizQuestion, Course } from "@shared/schema";
@@ -26,9 +27,10 @@ interface QuizData {
 }
 
 export default function QuizPage() {
+  const [, setLocation] = useLocation();
   const params = useParams<{ courseId: string }>();
   const courseId = params.courseId;
-  const { isLoading: authLoading, isAuthenticated } = useAuth();
+  const userId = getUserId();
 
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -37,36 +39,38 @@ export default function QuizPage() {
   const [quizCompleted, setQuizCompleted] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      window.location.href = "/api/login";
+    if (!userId) {
+      setLocation("/");
     }
-  }, [authLoading, isAuthenticated]);
+  }, [userId, setLocation]);
 
   const { data: course } = useQuery<Course>({
     queryKey: ["/api/courses", courseId],
     queryFn: async () => {
-      const response = await fetch(`/api/courses/${courseId}`, { credentials: "include" });
+      const response = await fetch(`/api/courses/${courseId}`);
       if (!response.ok) throw new Error("Failed to fetch course");
       return response.json();
     },
-    enabled: !!courseId && isAuthenticated,
+    enabled: !!courseId,
   });
 
   const { data: quizData, isLoading, error, refetch } = useQuery<QuizData>({
     queryKey: ["/api/quizzes/generate-llm", courseId],
     queryFn: async () => {
-      const response = await fetch(`/api/quizzes/generate-llm/${courseId}?count=5`, { credentials: "include" });
+      const response = await fetch(`/api/quizzes/generate-llm/${courseId}?count=5`);
       if (!response.ok) throw new Error("Failed to generate quiz");
       return response.json();
     },
-    enabled: !!courseId && isAuthenticated,
+    enabled: !!courseId,
     refetchOnWindowFocus: false,
     staleTime: Infinity,
   });
 
   const completeMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", `/api/user/complete-course/${courseId}`, {});
+      const response = await apiRequest("POST", `/api/user/complete-course/${courseId}`, {}, {
+        headers: { "x-user-id": userId || "" },
+      });
       return response.json();
     },
   });
@@ -76,6 +80,8 @@ export default function QuizPage() {
       const response = await apiRequest("POST", "/api/quiz-results", {
         courseId,
         ...data,
+      }, {
+        headers: { "x-user-id": userId || "" },
       });
       return response.json();
     },
@@ -108,6 +114,7 @@ export default function QuizPage() {
       const score = Math.round((correctAnswers / totalQuestions) * 100);
       const passed = score >= 70;
       
+      // Save quiz result to database
       saveQuizResultMutation.mutate({
         score,
         totalQuestions,
@@ -144,15 +151,7 @@ export default function QuizPage() {
   const score = quizCompleted ? calculateScore(answers) : 0;
   const passed = score >= 70;
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) return null;
+  if (!userId) return null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">

@@ -13,7 +13,6 @@ import QuizPage from "@/pages/quiz";
 import CertificatePage from "@/pages/certificate";
 import CourseDetailPage from "@/pages/course-detail";
 import ProgressPage from "@/pages/progress";
-import AdminPage from "@/pages/admin";
 
 function Router() {
   return (
@@ -27,7 +26,6 @@ function Router() {
       <Route path="/quiz/:courseId" component={QuizPage} />
       <Route path="/certificate/:courseId" component={CertificatePage} />
       <Route path="/progress" component={ProgressPage} />
-      <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
   );

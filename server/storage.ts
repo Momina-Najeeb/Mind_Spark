@@ -3,7 +3,7 @@ import {
   courses,
   quizResults,
   type User, 
-  type UpsertUser,
+  type InsertUser, 
   type Course,
   type InsertCourse,
   type QuizResult,
@@ -15,12 +15,10 @@ import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
-  // User operations - mandatory for Replit Auth
+  // User operations
   getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
-  
-  // Additional user operations
   getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
   updateUserPreference(id: string, preference: LearningPreference): Promise<User | undefined>;
   updateUserAcademicHistory(id: string, history: AcademicHistoryEntry[]): Promise<User | undefined>;
   addCompletedCourse(userId: string, courseId: string): Promise<User | undefined>;
@@ -29,7 +27,6 @@ export interface IStorage {
   getAllCourses(): Promise<Course[]>;
   getCourse(id: string): Promise<Course | undefined>;
   createCourse(course: InsertCourse): Promise<Course>;
-  updateCourse(id: string, data: Partial<InsertCourse>): Promise<Course | undefined>;
   
   // Quiz result operations
   saveQuizResult(result: InsertQuizResult): Promise<QuizResult>;
@@ -38,30 +35,22 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  // User operations - mandatory for Replit Auth
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user || undefined;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return user;
-  }
-
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
     return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
   }
 
   async updateUserPreference(id: string, preference: LearningPreference): Promise<User | undefined> {
@@ -114,15 +103,6 @@ export class DatabaseStorage implements IStorage {
       .values(insertCourse)
       .returning();
     return course;
-  }
-
-  async updateCourse(id: string, data: Partial<InsertCourse>): Promise<Course | undefined> {
-    const [course] = await db
-      .update(courses)
-      .set(data)
-      .where(eq(courses.id, id))
-      .returning();
-    return course || undefined;
   }
 
   async saveQuizResult(result: InsertQuizResult): Promise<QuizResult> {

@@ -9,14 +9,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { 
   BookOpen, 
   Play, 
+  Sparkles,
   GraduationCap,
-  TrendingUp,
-  Loader2,
-  Bot
+  TrendingUp
 } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
+import { getStoredUser, getUserId } from "@/lib/auth";
 import type { Course } from "@shared/schema";
-import mindsparkLogo from "@assets/image_1765644440585.png";
 
 function CourseCard({ course }: { course: Course }) {
   const [, setLocation] = useLocation();
@@ -65,7 +63,7 @@ function CourseCard({ course }: { course: Course }) {
         </Button>
         <Button
           onClick={() => setLocation(`/quiz/${course.id}`)}
-          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white"
+          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white"
           data-testid={`button-quiz-${course.id}`}
         >
           <Play className="w-4 h-4 mr-2" />
@@ -94,41 +92,33 @@ function CourseCardSkeleton() {
 
 export default function DashboardPage() {
   const [, setLocation] = useLocation();
-  const { user, isLoading: authLoading, isAuthenticated } = useAuth();
+  const user = getStoredUser();
+  const userId = getUserId();
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      window.location.href = "/api/login";
+    if (!userId) {
+      setLocation("/");
     }
-  }, [authLoading, isAuthenticated]);
+  }, [userId, setLocation]);
 
   const { data: recommendations, isLoading, error } = useQuery<{ recommendations: Course[] }>({
-    queryKey: ["/api/recommend/by-user"],
+    queryKey: ["/api/recommend/by-user", userId],
     queryFn: async () => {
       const response = await fetch("/api/recommend/by-user", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
+          "x-user-id": userId || "" 
         },
-        credentials: "include",
+        body: JSON.stringify({ userId }),
       });
       if (!response.ok) throw new Error("Failed to fetch recommendations");
       return response.json();
     },
-    enabled: isAuthenticated,
+    enabled: !!userId,
   });
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) return null;
-
-  const displayName = user?.firstName || user?.email?.split("@")[0] || "Learner";
+  if (!userId) return null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
@@ -139,13 +129,11 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
-              <img 
-                src={mindsparkLogo} 
-                alt="MindSpark" 
-                className="w-10 h-10 object-contain"
-              />
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
               <h1 className="text-3xl md:text-4xl font-bold text-white" data-testid="text-welcome">
-                Welcome back, {displayName}
+                Welcome back, {user?.userName || "Learner"}
               </h1>
             </div>
             <p className="text-white/60 text-lg ml-13" data-testid="text-subtitle">
@@ -188,7 +176,7 @@ export default function DashboardPage() {
               <GlassCard hover className="p-6 cursor-pointer">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                    <Bot className="w-6 h-6 text-white" />
+                    <Sparkles className="w-6 h-6 text-white" />
                   </div>
                   <div>
                     <p className="text-white/60 text-sm">AI Advisor</p>

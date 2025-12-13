@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { GlassCard } from "@/components/glass-card";
@@ -14,10 +14,9 @@ import {
   XCircle,
   TrendingUp,
   Award,
-  BookOpen,
-  Loader2
+  BookOpen
 } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
+import { getUserId } from "@/lib/auth";
 import type { QuizResult, Course } from "@shared/schema";
 
 interface QuizResultWithCourse extends QuizResult {
@@ -25,27 +24,30 @@ interface QuizResultWithCourse extends QuizResult {
 }
 
 export default function ProgressPage() {
-  const { isLoading: authLoading, isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
+  const userId = getUserId();
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      window.location.href = "/api/login";
+    if (!userId) {
+      setLocation("/");
     }
-  }, [authLoading, isAuthenticated]);
+  }, [userId, setLocation]);
 
   const { data: quizResults, isLoading: resultsLoading } = useQuery<QuizResult[]>({
     queryKey: ["/api/quiz-results"],
     queryFn: async () => {
-      const response = await fetch("/api/quiz-results", { credentials: "include" });
+      const response = await fetch("/api/quiz-results", {
+        headers: { "x-user-id": userId || "" },
+      });
       if (!response.ok) throw new Error("Failed to fetch quiz results");
       return response.json();
     },
-    enabled: isAuthenticated,
+    enabled: !!userId,
   });
 
   const { data: courses } = useQuery<Course[]>({
     queryKey: ["/api/courses"],
-    enabled: isAuthenticated,
+    enabled: !!userId,
   });
 
   const resultsWithCourses: QuizResultWithCourse[] = (quizResults || []).map(result => ({
@@ -59,15 +61,7 @@ export default function ProgressPage() {
     ? Math.round(resultsWithCourses.reduce((sum, r) => sum + r.score, 0) / totalQuizzes) 
     : 0;
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) return null;
+  if (!userId) return null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
@@ -85,6 +79,7 @@ export default function ProgressPage() {
             </p>
           </div>
 
+          {/* Stats Overview */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <GlassCard className="p-6">
               <div className="flex items-center gap-4">
@@ -123,6 +118,7 @@ export default function ProgressPage() {
             </GlassCard>
           </div>
 
+          {/* Quiz History */}
           <GlassCard className="p-6">
             <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
               <Calendar className="w-5 h-5 text-purple-400" />
