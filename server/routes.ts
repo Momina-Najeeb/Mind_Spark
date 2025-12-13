@@ -1,8 +1,8 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { 
-  loginSchema, 
   updatePreferenceSchema, 
   updateAcademicHistorySchema,
   chatMessageSchema,
@@ -57,8 +57,8 @@ async function callHuggingFaceAPI(messages: ChatMessage[], maxTokens: number = 3
   throw new Error("Unexpected response format from Hugging Face API");
 }
 
-function getUserIdFromHeader(req: Request): string | null {
-  return req.headers["x-user-id"] as string || null;
+function getUserIdFromRequest(req: any): string | null {
+  return req.user?.claims?.sub || null;
 }
 
 function getRecommendedCourses(
@@ -123,42 +123,32 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
-  app.post("/api/auth/login-or-register", async (req: Request, res: Response) => {
+  // Setup Replit Auth
+  await setupAuth(app);
+
+  // Get current authenticated user
+  app.get("/api/auth/user", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const data = loginSchema.parse(req.body);
-      
-      let user = await storage.getUserByEmail(data.email);
-      
-      if (!user) {
-        user = await storage.createUser({
-          name: data.name,
-          email: data.email,
-          learningPreference: null,
-          academicHistory: [],
-          completedCourses: [],
-        });
+      const userId = getUserIdFromRequest(req);
+      if (!userId) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
 
-      res.json({
-        message: "User logged in",
-        userId: user.id,
-        name: user.name,
-        email: user.email,
-        learningPreference: user.learningPreference,
-      });
-    } catch (error) {
-      if (error instanceof ZodError) {
-        res.status(400).json({ error: "Invalid input", details: error.errors });
-      } else {
-        console.error("Login error:", error);
-        res.status(500).json({ error: "Internal server error" });
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
       }
+
+      res.json(user);
+    } catch (error) {
+      console.error("Get auth user error:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
-  app.get("/api/user/me", async (req: Request, res: Response) => {
+  app.get("/api/user/me", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const userId = getUserIdFromHeader(req);
+      const userId = getUserIdFromRequest(req);
       if (!userId) {
         return res.status(401).json({ error: "User ID required" });
       }
@@ -175,9 +165,9 @@ export async function registerRoutes(
     }
   });
 
-  app.put("/api/user/preference", async (req: Request, res: Response) => {
+  app.put("/api/user/preference", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const userId = getUserIdFromHeader(req);
+      const userId = getUserIdFromRequest(req);
       if (!userId) {
         return res.status(401).json({ error: "User ID required" });
       }
@@ -200,9 +190,9 @@ export async function registerRoutes(
     }
   });
 
-  app.put("/api/user/academic-history", async (req: Request, res: Response) => {
+  app.put("/api/user/academic-history", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const userId = getUserIdFromHeader(req);
+      const userId = getUserIdFromRequest(req);
       if (!userId) {
         return res.status(401).json({ error: "User ID required" });
       }
@@ -225,9 +215,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/user/complete-course/:courseId", async (req: Request, res: Response) => {
+  app.post("/api/user/complete-course/:courseId", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const userId = getUserIdFromHeader(req);
+      const userId = getUserIdFromRequest(req);
       if (!userId) {
         return res.status(401).json({ error: "User ID required" });
       }
@@ -272,7 +262,7 @@ export async function registerRoutes(
     }
   });
 
-  app.put("/api/courses/:id", async (req: Request, res: Response) => {
+  app.put("/api/courses/:id", isAuthenticated, async (req: any, res: Response) => {
     try {
       const { id } = req.params;
       const updateData = req.body;
@@ -290,9 +280,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/recommend/by-user", async (req: Request, res: Response) => {
+  app.post("/api/recommend/by-user", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const { userId } = req.body;
+      const userId = getUserIdFromRequest(req);
       
       if (!userId) {
         return res.status(400).json({ error: "User ID required" });
@@ -317,9 +307,10 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/chat", async (req: Request, res: Response) => {
+  app.post("/api/chat", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const data = chatMessageSchema.parse(req.body);
+      const userId = getUserIdFromRequest(req);
+      const data = chatMessageSchema.parse({ ...req.body, userId: userId || req.body.userId });
       
       let userContext = "";
       if (data.userId) {
@@ -358,7 +349,7 @@ User Profile:
     }
   });
 
-  app.get("/api/quizzes/generate-llm/:courseId", async (req: Request, res: Response) => {
+  app.get("/api/quizzes/generate-llm/:courseId", isAuthenticated, async (req: any, res: Response) => {
     try {
       const { courseId } = req.params;
       const count = parseInt(req.query.count as string) || 5;
@@ -441,10 +432,9 @@ User Profile:
     }
   });
 
-  // Save quiz result
-  app.post("/api/quiz-results", async (req: Request, res: Response) => {
+  app.post("/api/quiz-results", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const userId = getUserIdFromHeader(req);
+      const userId = getUserIdFromRequest(req);
       if (!userId) {
         return res.status(401).json({ error: "Authentication required" });
       }
@@ -479,10 +469,9 @@ User Profile:
     }
   });
 
-  // Get quiz results for user
-  app.get("/api/quiz-results", async (req: Request, res: Response) => {
+  app.get("/api/quiz-results", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const userId = getUserIdFromHeader(req);
+      const userId = getUserIdFromRequest(req);
       if (!userId) {
         return res.status(401).json({ error: "Authentication required" });
       }
@@ -495,10 +484,9 @@ User Profile:
     }
   });
 
-  // Get quiz results for specific course
-  app.get("/api/quiz-results/:courseId", async (req: Request, res: Response) => {
+  app.get("/api/quiz-results/:courseId", isAuthenticated, async (req: any, res: Response) => {
     try {
-      const userId = getUserIdFromHeader(req);
+      const userId = getUserIdFromRequest(req);
       if (!userId) {
         return res.status(401).json({ error: "Authentication required" });
       }
