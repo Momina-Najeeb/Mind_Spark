@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GlassCard } from "@/components/glass-card";
-import { Mail, User, ArrowRight, Loader2 } from "lucide-react";
+import { Mail, User, ArrowRight, Loader2, Lock } from "lucide-react";
 import { setStoredUser } from "@/lib/auth";
 import logoImage from "@assets/image_1765655054243.png";
 import { apiRequest } from "@/lib/queryClient";
@@ -16,9 +16,10 @@ export default function LoginPage() {
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const loginMutation = useMutation({
-    mutationFn: async (data: { name: string; email: string }) => {
+    mutationFn: async (data: { name: string; email: string; password: string }) => {
       const response = await apiRequest("POST", "/api/auth/login-or-register", data);
       return response.json();
     },
@@ -47,15 +48,23 @@ export default function LoginPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) {
+    if (!name.trim() || !email.trim() || !password.trim()) {
       toast({
         title: "Missing information",
-        description: "Please enter your name and email",
+        description: "Please enter your name, email, and password",
         variant: "destructive",
       });
       return;
     }
-    loginMutation.mutate({ name: name.trim(), email: email.trim().toLowerCase() });
+    if (password.length < 6) {
+      toast({
+        title: "Password too short",
+        description: "Password must be at least 6 characters",
+        variant: "destructive",
+      });
+      return;
+    }
+    loginMutation.mutate({ name: name.trim(), email: email.trim().toLowerCase(), password });
   };
 
   return (
@@ -104,6 +113,24 @@ export default function LoginPage() {
             </div>
           </div>
 
+          <div className="space-y-2">
+            <Label htmlFor="password" className="text-foreground/70 text-sm font-medium">
+              Password
+            </Label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pl-10 bg-card/50 border-border text-foreground placeholder:text-foreground/40 focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                data-testid="input-password"
+              />
+            </div>
+          </div>
+
           <Button
             type="submit"
             disabled={loginMutation.isPending}
@@ -122,7 +149,7 @@ export default function LoginPage() {
         </form>
 
         <p className="text-center text-foreground/40 text-sm mt-6">
-          No password needed - just your identity
+          New users will be registered automatically
         </p>
       </GlassCard>
     </div>
