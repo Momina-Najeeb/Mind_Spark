@@ -154,8 +154,8 @@ export default function QuizPage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 pt-24 pb-12 px-4 md:px-8">
@@ -163,7 +163,7 @@ export default function QuizPage() {
           {isLoading ? (
             <GlassCard className="p-8">
               <div className="flex flex-col items-center gap-4">
-                <Loader2 className="w-12 h-12 text-purple-500 animate-spin" />
+                <Loader2 className="w-12 h-12 text-amber-500 animate-spin" />
                 <p className="text-white/60 text-center">
                   Generating quiz questions using AI...
                 </p>
@@ -177,7 +177,7 @@ export default function QuizPage() {
               <XCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
               <h2 className="text-xl font-semibold text-white mb-2">Failed to generate quiz</h2>
               <p className="text-white/60 mb-4">There was an error generating the quiz. Please try again.</p>
-              <Button onClick={() => refetch()} className="bg-gradient-to-r from-purple-600 to-blue-600">
+              <Button onClick={() => refetch()} className="bg-gradient-to-r from-amber-500 to-orange-500">
                 <RotateCcw className="w-4 h-4 mr-2" />
                 Try Again
               </Button>
@@ -239,7 +239,7 @@ export default function QuizPage() {
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
                       <BookOpen className="w-5 h-5 text-white" />
                     </div>
                     <div>
@@ -276,8 +276,8 @@ export default function QuizPage() {
                         disabled={showResult}
                         className={cn(
                           "w-full text-left p-4 rounded-xl border-2 transition-all duration-200",
-                          !showCorrectness && !isSelected && "border-white/10 bg-white/5 hover:bg-white/10 hover:border-purple-500/50",
-                          !showCorrectness && isSelected && "border-purple-500 bg-purple-500/20",
+                          !showCorrectness && !isSelected && "border-white/10 bg-white/5 hover:bg-white/10 hover:border-amber-500/50",
+                          !showCorrectness && isSelected && "border-amber-500 bg-amber-500/20",
                           showCorrectness && isCorrect && "border-green-500 bg-green-500/20",
                           showCorrectness && isSelected && !isCorrect && "border-red-500 bg-red-500/20"
                         )}
@@ -287,7 +287,7 @@ export default function QuizPage() {
                           <div className={cn(
                             "w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold",
                             !showCorrectness && !isSelected && "bg-white/10 text-white/70",
-                            !showCorrectness && isSelected && "bg-purple-500 text-white",
+                            !showCorrectness && isSelected && "bg-amber-500 text-white",
                             showCorrectness && isCorrect && "bg-green-500 text-white",
                             showCorrectness && isSelected && !isCorrect && "bg-red-500 text-white"
                           )}>
@@ -311,7 +311,7 @@ export default function QuizPage() {
                     <Button
                       onClick={handleShowResult}
                       disabled={selectedAnswer === null}
-                      className="bg-gradient-to-r from-purple-600 to-blue-600"
+                      className="bg-gradient-to-r from-amber-500 to-orange-500"
                       data-testid="button-check"
                     >
                       Check Answer
@@ -319,7 +319,7 @@ export default function QuizPage() {
                   ) : (
                     <Button
                       onClick={handleNext}
-                      className="bg-gradient-to-r from-purple-600 to-blue-600"
+                      className="bg-gradient-to-r from-amber-500 to-orange-500"
                       data-testid="button-next"
                     >
                       {currentQuestion < totalQuestions - 1 ? (

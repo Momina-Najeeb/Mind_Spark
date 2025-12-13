@@ -91,8 +91,8 @@ export default function AcademicHistoryPage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 pt-24 pb-12 px-4 md:px-8">
@@ -202,7 +202,7 @@ export default function AcademicHistoryPage() {
                     <Button
                       onClick={handleSave}
                       disabled={saveMutation.isPending}
-                      className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500"
+                      className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400"
                       data-testid="button-save"
                     >
                       {saveMutation.isPending ? (

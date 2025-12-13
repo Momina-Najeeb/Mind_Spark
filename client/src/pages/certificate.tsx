@@ -39,8 +39,8 @@ export default function CertificatePage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex flex-col items-center justify-center p-4 md:p-8">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/30 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900 flex flex-col items-center justify-center p-4 md:p-8">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-800/30 via-transparent to-transparent" />
       
       <div className="relative z-10 w-full max-w-4xl">
         <div className="flex justify-between items-center mb-6">
@@ -63,8 +63,8 @@ export default function CertificatePage() {
           >
             <div className="absolute inset-0 bg-gradient-to-br from-purple-100/30 via-transparent to-blue-100/30" />
             
-            <div className="absolute inset-4 md:inset-8 border-4 border-double border-purple-300 rounded-2xl" />
-            <div className="absolute inset-6 md:inset-12 border border-purple-200 rounded-xl" />
+            <div className="absolute inset-4 md:inset-8 border-4 border-double border-amber-300 rounded-2xl" />
+            <div className="absolute inset-6 md:inset-12 border border-amber-200 rounded-xl" />
             
             <div className="absolute inset-0 flex flex-col items-center justify-center p-8 md:p-16">
               <div className="absolute top-4 left-4 md:top-8 md:left-8">
@@ -80,7 +80,7 @@ export default function CertificatePage() {
                 <Star className="w-6 h-6 md:w-8 md:h-8 text-yellow-500 fill-yellow-500" />
               </div>
 
-              <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center mb-4 md:mb-6 shadow-lg">
+              <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center mb-4 md:mb-6 shadow-lg">
                 <Award className="w-8 h-8 md:w-10 md:h-10 text-white" />
               </div>
 
@@ -93,7 +93,7 @@ export default function CertificatePage() {
               </p>
 
               <h2 
-                className="text-3xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600 mb-4 md:mb-6 text-center"
+                className="text-3xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-500 mb-4 md:mb-6 text-center"
                 style={{ fontFamily: "Playfair Display, serif" }}
                 data-testid="text-user-name"
               >
@@ -120,7 +120,7 @@ export default function CertificatePage() {
 
               <div className="absolute bottom-8 md:bottom-16 left-1/2 -translate-x-1/2">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 md:w-8 md:h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                  <div className="w-6 h-6 md:w-8 md:h-8 rounded-lg bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
                     <Award className="w-3 h-3 md:w-4 md:h-4 text-white" />
                   </div>
                   <span className="text-slate-700 font-semibold text-sm md:text-base">MindSpark</span>

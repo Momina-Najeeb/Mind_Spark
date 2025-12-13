@@ -44,7 +44,7 @@ const learningOptions = [
     title: "Mixed Learning",
     description: "Combine all methods for a comprehensive learning experience",
     icon: Shuffle,
-    gradient: "from-purple-500 to-pink-500",
+    gradient: "from-amber-500 to-orange-400",
   },
 ];
 
@@ -90,12 +90,12 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
       
       <div className="w-full max-w-4xl relative z-10">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-purple-500/30">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-amber-500/30">
             <Sparkles className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-3" data-testid="text-title">
@@ -113,7 +113,7 @@ export default function OnboardingPage() {
               hover
               className={cn(
                 "p-6 cursor-pointer transition-all duration-300",
-                selected === option.id && "ring-2 ring-purple-500 shadow-lg shadow-purple-500/30 bg-white/10"
+                selected === option.id && "ring-2 ring-amber-500 shadow-lg shadow-amber-500/30 bg-white/10"
               )}
               data-testid={`card-${option.id}`}
             >
@@ -143,7 +143,7 @@ export default function OnboardingPage() {
           <Button
             onClick={handleContinue}
             disabled={!selected || preferenceMutation.isPending}
-            className="px-8 py-6 text-lg bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-semibold shadow-lg hover:shadow-purple-500/30 transition-all duration-300"
+            className="px-8 py-6 text-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-semibold shadow-lg hover:shadow-amber-500/30 transition-all duration-300"
             data-testid="button-continue"
           >
             {preferenceMutation.isPending ? (

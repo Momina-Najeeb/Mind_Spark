@@ -64,8 +64,8 @@ export default function ProgressPage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 pt-24 pb-12 px-4 md:px-8">
@@ -83,7 +83,7 @@ export default function ProgressPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <GlassCard className="p-6">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
                   <Target className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -121,7 +121,7 @@ export default function ProgressPage() {
           {/* Quiz History */}
           <GlassCard className="p-6">
             <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-purple-400" />
+              <Calendar className="w-5 h-5 text-amber-400" />
               Quiz History
             </h2>
 
@@ -144,7 +144,7 @@ export default function ProgressPage() {
                 <h3 className="text-lg font-medium text-white mb-2">No quiz attempts yet</h3>
                 <p className="text-white/60 mb-6">Start taking quizzes to track your progress</p>
                 <Link href="/dashboard">
-                  <Button className="bg-gradient-to-r from-purple-600 to-blue-600" data-testid="button-go-dashboard">
+                  <Button className="bg-gradient-to-r from-amber-500 to-orange-500" data-testid="button-go-dashboard">
                     Browse Courses
                   </Button>
                 </Link>

@@ -31,7 +31,7 @@ function ContentCard({
   const getIcon = () => {
     switch (type) {
       case "video":
-        return <PlayCircle className="w-8 h-8 text-purple-400" />;
+        return <PlayCircle className="w-8 h-8 text-amber-400" />;
       case "note":
         return <FileText className="w-8 h-8 text-blue-400" />;
       case "flashcard":
@@ -103,8 +103,8 @@ export default function CourseDetailPage() {
   const flashcards = course?.content?.filter(c => c.type === "flashcard") || [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 container mx-auto px-4 py-8">
@@ -145,7 +145,7 @@ export default function CourseDetailPage() {
                       <Badge 
                         key={index} 
                         variant="secondary" 
-                        className="bg-purple-500/20 text-purple-300 border-0"
+                        className="bg-amber-500/20 text-amber-300 border-0"
                       >
                         {tag}
                       </Badge>
@@ -158,7 +158,7 @@ export default function CourseDetailPage() {
                 <div className="flex flex-col gap-3">
                   <Button
                     onClick={() => setLocation(`/quiz/${course.id}`)}
-                    className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white"
+                    className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white"
                     data-testid="button-start-quiz"
                   >
                     <Play className="w-4 h-4 mr-2" />
@@ -170,19 +170,19 @@ export default function CourseDetailPage() {
 
             <Tabs defaultValue="all" className="space-y-6">
               <TabsList className="bg-white/5 border border-white/10">
-                <TabsTrigger value="all" className="data-[state=active]:bg-purple-600" data-testid="tab-all">
+                <TabsTrigger value="all" className="data-[state=active]:bg-amber-600" data-testid="tab-all">
                   <Layers className="w-4 h-4 mr-2" />
                   All Content
                 </TabsTrigger>
-                <TabsTrigger value="videos" className="data-[state=active]:bg-purple-600" data-testid="tab-videos">
+                <TabsTrigger value="videos" className="data-[state=active]:bg-amber-600" data-testid="tab-videos">
                   <PlayCircle className="w-4 h-4 mr-2" />
                   Videos ({videos.length})
                 </TabsTrigger>
-                <TabsTrigger value="notes" className="data-[state=active]:bg-purple-600" data-testid="tab-notes">
+                <TabsTrigger value="notes" className="data-[state=active]:bg-amber-600" data-testid="tab-notes">
                   <FileText className="w-4 h-4 mr-2" />
                   Notes ({notes.length})
                 </TabsTrigger>
-                <TabsTrigger value="flashcards" className="data-[state=active]:bg-purple-600" data-testid="tab-flashcards">
+                <TabsTrigger value="flashcards" className="data-[state=active]:bg-amber-600" data-testid="tab-flashcards">
                   <Brain className="w-4 h-4 mr-2" />
                   Flashcards ({flashcards.length})
                 </TabsTrigger>

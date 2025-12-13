@@ -41,7 +41,7 @@ function CourseCard({ course }: { course: Course }) {
           <Badge 
             key={index} 
             variant="secondary" 
-            className="bg-purple-500/20 text-purple-300 border-0"
+            className="bg-amber-500/20 text-amber-300 border-0"
           >
             {tag}
           </Badge>
@@ -63,7 +63,7 @@ function CourseCard({ course }: { course: Course }) {
         </Button>
         <Button
           onClick={() => setLocation(`/quiz/${course.id}`)}
-          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white"
+          className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white"
           data-testid={`button-quiz-${course.id}`}
         >
           <Play className="w-4 h-4 mr-2" />
@@ -121,15 +121,15 @@ export default function DashboardPage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 pt-24 pb-12 px-4 md:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-white" />
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-white" data-testid="text-welcome">
@@ -175,7 +175,7 @@ export default function DashboardPage() {
             <Link href="/chat">
               <GlassCard hover className="p-6 cursor-pointer">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-400 flex items-center justify-center">
                     <Sparkles className="w-6 h-6 text-white" />
                   </div>
                   <div>
@@ -226,7 +226,7 @@ export default function DashboardPage() {
                 Add your academic history to get personalized course recommendations
               </p>
               <Link href="/academic-history">
-                <Button className="bg-gradient-to-r from-purple-600 to-blue-600">
+                <Button className="bg-gradient-to-r from-amber-500 to-orange-500">
                   Add Academic History
                 </Button>
               </Link>

@@ -74,8 +74,8 @@ export default function ChatPage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex flex-col">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900 flex flex-col">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 flex-1 flex flex-col pt-20 pb-4 px-4 md:px-8 max-w-4xl mx-auto w-full">
@@ -99,7 +99,7 @@ export default function ChatPage() {
                 )}
               >
                 {message.role === "bot" && (
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center flex-shrink-0">
                     <Sparkles className="w-4 h-4 text-white" />
                   </div>
                 )}
@@ -107,7 +107,7 @@ export default function ChatPage() {
                   className={cn(
                     "max-w-[80%] px-4 py-3 rounded-2xl",
                     message.role === "user"
-                      ? "bg-gradient-to-r from-purple-600 to-blue-600 rounded-tr-sm text-white"
+                      ? "bg-gradient-to-r from-amber-500 to-orange-500 rounded-tr-sm text-white"
                       : "bg-white/10 rounded-tl-sm text-white/90"
                   )}
                   data-testid={`message-${message.role}-${index}`}
@@ -124,7 +124,7 @@ export default function ChatPage() {
             
             {chatMutation.isPending && (
               <div className="flex gap-3 justify-start">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center flex-shrink-0">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-4 h-4 text-white" />
                 </div>
                 <div className="bg-white/10 rounded-2xl rounded-tl-sm px-4 py-3">
@@ -152,7 +152,7 @@ export default function ChatPage() {
               <Button
                 onClick={handleSend}
                 disabled={!input.trim() || chatMutation.isPending}
-                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500"
+                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400"
                 size="icon"
                 data-testid="button-send"
               >
