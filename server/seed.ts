@@ -947,13 +947,18 @@ async function retryOperation<T>(operation: () => Promise<T>, retries = 3, delay
 
 export async function seedDatabase() {
   try {
-    const existingCourses = await retryOperation(() => db.select().from(courses));
+    // Don't block server startup on seed failure - just log and continue
+    const existingCourses = await retryOperation(
+      () => db.select().from(courses),
+      1,  // Only try once to avoid delays
+      1000
+    );
     
     if (existingCourses.length === 0) {
       console.log("Seeding database with courses...");
       
       for (const course of seedCourses) {
-        await retryOperation(() => db.insert(courses).values(course));
+        await db.insert(courses).values(course);
       }
       
       console.log(`Successfully seeded ${seedCourses.length} courses`);
@@ -961,6 +966,7 @@ export async function seedDatabase() {
       console.log(`Database already has ${existingCourses.length} courses, skipping seed`);
     }
   } catch (error) {
-    console.error("Error seeding database:", error);
+    console.warn("Seed operation failed (database may not be initialized yet):", (error as Error).message);
+    console.log("Server continuing without seed data - database initialization will happen on first request");
   }
 }
