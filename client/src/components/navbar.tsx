@@ -27,7 +27,7 @@ export function Navbar() {
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-background/80 backdrop-blur-xl">
+    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/dashboard">
@@ -44,7 +44,7 @@ export function Navbar() {
                   <Button
                     variant={isActive ? "secondary" : "ghost"}
                     size="sm"
-                    className={isActive ? "text-white" : "text-white/70"}
+                    className={isActive ? "text-foreground" : "text-foreground/70"}
                     data-testid={`link-${item.label.toLowerCase()}`}
                   >
                     <item.icon className="w-4 h-4 mr-2" />
@@ -57,7 +57,7 @@ export function Navbar() {
 
           <div className="flex items-center gap-3">
             {user && (
-              <span className="text-sm text-white/70 hidden md:block" data-testid="text-username">
+              <span className="text-sm text-foreground/70 hidden md:block" data-testid="text-username">
                 {user.userName}
               </span>
             )}
@@ -65,7 +65,7 @@ export function Navbar() {
               variant="ghost"
               size="icon"
               onClick={handleLogout}
-              className="text-white/70"
+              className="text-foreground/70"
               data-testid="button-logout"
             >
               <LogOut className="w-4 h-4" />
