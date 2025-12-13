@@ -1,33 +1,32 @@
 import { useEffect } from "react";
-import { useLocation, useParams, Link } from "wouter";
+import { useParams, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Award, Star, Download } from "lucide-react";
-import { getStoredUser, getUserId } from "@/lib/auth";
+import { ArrowLeft, Award, Star, Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import type { Course } from "@shared/schema";
+import mindsparkLogo from "@assets/image_1765644440585.png";
 
 export default function CertificatePage() {
-  const [, setLocation] = useLocation();
   const params = useParams<{ courseId: string }>();
   const courseId = params.courseId;
-  const userId = getUserId();
-  const user = getStoredUser();
+  const { user, isLoading: authLoading, isAuthenticated } = useAuth();
 
   useEffect(() => {
-    if (!userId) {
-      setLocation("/");
+    if (!authLoading && !isAuthenticated) {
+      window.location.href = "/api/login";
     }
-  }, [userId, setLocation]);
+  }, [authLoading, isAuthenticated]);
 
   const { data: course, isLoading } = useQuery<Course>({
     queryKey: ["/api/courses", courseId],
     queryFn: async () => {
-      const response = await fetch(`/api/courses/${courseId}`);
+      const response = await fetch(`/api/courses/${courseId}`, { credentials: "include" });
       if (!response.ok) throw new Error("Failed to fetch course");
       return response.json();
     },
-    enabled: !!courseId,
+    enabled: !!courseId && isAuthenticated,
   });
 
   const currentDate = new Date().toLocaleDateString("en-US", {
@@ -36,7 +35,19 @@ export default function CertificatePage() {
     day: "numeric",
   });
 
-  if (!userId) return null;
+  const displayName = user?.firstName 
+    ? `${user.firstName}${user.lastName ? ` ${user.lastName}` : ''}`
+    : "Student";
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) return null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex flex-col items-center justify-center p-4 md:p-8">
@@ -97,7 +108,7 @@ export default function CertificatePage() {
                 style={{ fontFamily: "Playfair Display, serif" }}
                 data-testid="text-user-name"
               >
-                {user?.userName || "Student"}
+                {displayName}
               </h2>
 
               <p className="text-slate-600 mb-2 text-center text-sm md:text-base">
@@ -120,9 +131,11 @@ export default function CertificatePage() {
 
               <div className="absolute bottom-8 md:bottom-16 left-1/2 -translate-x-1/2">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 md:w-8 md:h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
-                    <Award className="w-3 h-3 md:w-4 md:h-4 text-white" />
-                  </div>
+                  <img 
+                    src={mindsparkLogo} 
+                    alt="MindSpark" 
+                    className="w-6 h-6 md:w-8 md:h-8 object-contain"
+                  />
                   <span className="text-slate-700 font-semibold text-sm md:text-base">MindSpark</span>
                 </div>
               </div>

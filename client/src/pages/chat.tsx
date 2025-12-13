@@ -1,13 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { GlassCard } from "@/components/glass-card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Send, Sparkles, User, Loader2 } from "lucide-react";
-import { getUserId, getStoredUser } from "@/lib/auth";
+import { Send, Bot, User, Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 
@@ -17,23 +16,29 @@ interface Message {
 }
 
 export default function ChatPage() {
-  const [, setLocation] = useLocation();
-  const userId = getUserId();
-  const user = getStoredUser();
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "bot",
-      content: `Hello${user?.userName ? ` ${user.userName}` : ""}! I'm your AI course advisor at MindSpark. I can help you discover courses based on your interests, academic strengths, and learning preferences. What would you like to learn about?`,
-    },
-  ]);
+  const { user, isLoading, isAuthenticated } = useAuth();
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    if (!userId) {
-      setLocation("/");
+    if (!isLoading && !isAuthenticated) {
+      window.location.href = "/api/login";
     }
-  }, [userId, setLocation]);
+  }, [isLoading, isAuthenticated]);
+
+  useEffect(() => {
+    if (user && !initialized) {
+      setMessages([
+        {
+          role: "bot",
+          content: `Hello${user?.firstName ? ` ${user.firstName}` : ""}! I'm your AI course advisor at MindSpark. I can help you discover courses based on your interests, academic strengths, and learning preferences. What would you like to learn about?`,
+        },
+      ]);
+      setInitialized(true);
+    }
+  }, [user, initialized]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -41,7 +46,7 @@ export default function ChatPage() {
 
   const chatMutation = useMutation({
     mutationFn: async (message: string) => {
-      const response = await apiRequest("POST", "/api/chat", { userId, message });
+      const response = await apiRequest("POST", "/api/chat", { message });
       return response.json();
     },
     onSuccess: (data) => {
@@ -71,7 +76,15 @@ export default function ChatPage() {
     }
   };
 
-  if (!userId) return null;
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) return null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex flex-col">
@@ -100,7 +113,7 @@ export default function ChatPage() {
               >
                 {message.role === "bot" && (
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center flex-shrink-0">
-                    <Sparkles className="w-4 h-4 text-white" />
+                    <Bot className="w-4 h-4 text-white" />
                   </div>
                 )}
                 <div
@@ -125,7 +138,7 @@ export default function ChatPage() {
             {chatMutation.isPending && (
               <div className="flex gap-3 justify-start">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="w-4 h-4 text-white" />
+                  <Bot className="w-4 h-4 text-white" />
                 </div>
                 <div className="bg-white/10 rounded-2xl rounded-tl-sm px-4 py-3">
                   <div className="flex gap-2">

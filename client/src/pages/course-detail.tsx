@@ -15,9 +15,10 @@ import {
   PlayCircle,
   FileText,
   Brain,
-  X
+  X,
+  Loader2
 } from "lucide-react";
-import { getUserId } from "@/lib/auth";
+import { useAuth } from "@/hooks/useAuth";
 import type { Course, CourseContent } from "@shared/schema";
 
 function extractYouTubeId(url: string): string | null {
@@ -158,30 +159,38 @@ export default function CourseDetailPage() {
   const [, setLocation] = useLocation();
   const params = useParams<{ courseId: string }>();
   const courseId = params.courseId;
-  const userId = getUserId();
+  const { isLoading: authLoading, isAuthenticated } = useAuth();
   const [activeVideo, setActiveVideo] = useState<CourseContent | null>(null);
 
   useEffect(() => {
-    if (!userId) {
-      setLocation("/");
+    if (!authLoading && !isAuthenticated) {
+      window.location.href = "/api/login";
     }
-  }, [userId, setLocation]);
+  }, [authLoading, isAuthenticated]);
 
   const { data: course, isLoading } = useQuery<Course>({
     queryKey: ["/api/courses", courseId],
     queryFn: async () => {
-      const response = await fetch(`/api/courses/${courseId}`);
+      const response = await fetch(`/api/courses/${courseId}`, { credentials: "include" });
       if (!response.ok) throw new Error("Failed to fetch course");
       return response.json();
     },
-    enabled: !!courseId,
+    enabled: !!courseId && isAuthenticated,
   });
 
   const handlePlayVideo = (content: CourseContent) => {
     setActiveVideo(content);
   };
 
-  if (!userId) return null;
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) return null;
 
   const videos = course?.content?.filter(c => c.type === "video") || [];
   const notes = course?.content?.filter(c => c.type === "note") || [];

@@ -202,6 +202,7 @@ Every element is a box with:
 }
 \`\`\``
       },
+      { type: "flashcard" as const, title: "Web Development Quiz", text: "Test your HTML, CSS, and JavaScript knowledge" },
     ],
     iconColor: "#E34F26",
   },
@@ -398,6 +399,7 @@ mse = mean_squared_error(y_test, predictions)
 - **Recall**: True positives / Actual positives
 - **F1 Score**: Harmonic mean of precision and recall`
       },
+      { type: "flashcard" as const, title: "ML Concepts Quiz", text: "Test your machine learning knowledge" },
     ],
     iconColor: "#00BFA5",
   },
@@ -679,6 +681,7 @@ navigation.navigate('Details', { itemId: 42 });
 navigation.goBack();
 \`\`\``
       },
+      { type: "flashcard" as const, title: "React Native Quiz", text: "Test your mobile development knowledge" },
     ],
     iconColor: "#61DAFB",
   },
@@ -929,15 +932,28 @@ Describes how algorithm performance scales with input size.
   },
 ];
 
+async function retryOperation<T>(operation: () => Promise<T>, retries = 3, delay = 2000): Promise<T> {
+  for (let i = 0; i < retries; i++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (i === retries - 1) throw error;
+      console.log(`Retry ${i + 1}/${retries} after error, waiting ${delay}ms...`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  throw new Error("All retries failed");
+}
+
 export async function seedDatabase() {
   try {
-    const existingCourses = await db.select().from(courses);
+    const existingCourses = await retryOperation(() => db.select().from(courses));
     
     if (existingCourses.length === 0) {
       console.log("Seeding database with courses...");
       
       for (const course of seedCourses) {
-        await db.insert(courses).values(course);
+        await retryOperation(() => db.insert(courses).values(course));
       }
       
       console.log(`Successfully seeded ${seedCourses.length} courses`);

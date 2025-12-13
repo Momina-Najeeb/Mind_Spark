@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { GlassCard } from "@/components/glass-card";
@@ -8,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Trash2, Save, Loader2, GraduationCap } from "lucide-react";
-import { getUserId } from "@/lib/auth";
+import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { AcademicHistoryEntry, User } from "@shared/schema";
@@ -16,28 +15,15 @@ import type { AcademicHistoryEntry, User } from "@shared/schema";
 const gradeOptions = ["A*", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D", "E", "F"];
 
 export default function AcademicHistoryPage() {
-  const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const userId = getUserId();
+  const { user, isLoading: authLoading, isAuthenticated } = useAuth();
   const [entries, setEntries] = useState<AcademicHistoryEntry[]>([]);
 
   useEffect(() => {
-    if (!userId) {
-      setLocation("/");
+    if (!authLoading && !isAuthenticated) {
+      window.location.href = "/api/login";
     }
-  }, [userId, setLocation]);
-
-  const { data: user, isLoading } = useQuery<User>({
-    queryKey: ["/api/user/me", userId],
-    queryFn: async () => {
-      const response = await fetch("/api/user/me", {
-        headers: { "x-user-id": userId || "" },
-      });
-      if (!response.ok) throw new Error("Failed to fetch user");
-      return response.json();
-    },
-    enabled: !!userId,
-  });
+  }, [authLoading, isAuthenticated]);
 
   useEffect(() => {
     if (user?.academicHistory) {
@@ -47,14 +33,11 @@ export default function AcademicHistoryPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (history: AcademicHistoryEntry[]) => {
-      const response = await apiRequest("PUT", "/api/user/academic-history", { academicHistory: history }, {
-        headers: { "x-user-id": userId || "" },
-      });
+      const response = await apiRequest("PUT", "/api/user/academic-history", { academicHistory: history });
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user/me", userId] });
-      queryClient.invalidateQueries({ queryKey: ["/api/recommend/by-user", userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
         title: "Saved successfully",
         description: "Your academic history has been updated",
@@ -88,7 +71,15 @@ export default function AcademicHistoryPage() {
     saveMutation.mutate(validEntries);
   };
 
-  if (!userId) return null;
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) return null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
@@ -112,110 +103,98 @@ export default function AcademicHistoryPage() {
           </div>
 
           <GlassCard className="p-6">
-            {isLoading ? (
-              <div className="space-y-4">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="flex gap-4">
-                    <Skeleton className="flex-1 h-10 bg-white/10" />
-                    <Skeleton className="w-32 h-10 bg-white/10" />
-                    <Skeleton className="w-10 h-10 bg-white/10" />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <>
-                <div className="space-y-4 mb-6">
-                  {entries.length === 0 ? (
-                    <div className="text-center py-8">
-                      <GraduationCap className="w-12 h-12 text-white/30 mx-auto mb-3" />
-                      <p className="text-white/60 mb-4">No academic history yet</p>
-                      <Button
-                        onClick={addEntry}
-                        variant="outline"
-                        className="border-white/20 text-white"
-                        data-testid="button-add-first"
-                      >
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add your first subject
-                      </Button>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="grid grid-cols-[1fr_120px_40px] gap-4 text-sm text-white/60 font-medium">
-                        <span>Subject</span>
-                        <span>Grade</span>
-                        <span></span>
-                      </div>
-                      {entries.map((entry, index) => (
-                        <div key={index} className="grid grid-cols-[1fr_120px_40px] gap-4" data-testid={`row-entry-${index}`}>
-                          <Input
-                            value={entry.subject}
-                            onChange={(e) => updateEntry(index, "subject", e.target.value)}
-                            placeholder="e.g., Computer Science"
-                            className="bg-white/5 border-white/10 text-white placeholder:text-white/40"
-                            data-testid={`input-subject-${index}`}
-                          />
-                          <Select
-                            value={entry.grade}
-                            onValueChange={(value) => updateEntry(index, "grade", value)}
-                          >
-                            <SelectTrigger 
-                              className="bg-white/5 border-white/10 text-white"
-                              data-testid={`select-grade-${index}`}
-                            >
-                              <SelectValue placeholder="Grade" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {gradeOptions.map((grade) => (
-                                <SelectItem key={grade} value={grade}>
-                                  {grade}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => removeEntry(index)}
-                            className="text-white/60 hover:text-red-400"
-                            data-testid={`button-remove-${index}`}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      ))}
-                    </>
-                  )}
-                </div>
-
-                {entries.length > 0 && (
-                  <div className="flex flex-wrap gap-4 justify-between pt-4 border-t border-white/10">
+            <>
+              <div className="space-y-4 mb-6">
+                {entries.length === 0 ? (
+                  <div className="text-center py-8">
+                    <GraduationCap className="w-12 h-12 text-white/30 mx-auto mb-3" />
+                    <p className="text-white/60 mb-4">No academic history yet</p>
                     <Button
                       onClick={addEntry}
                       variant="outline"
                       className="border-white/20 text-white"
-                      data-testid="button-add"
+                      data-testid="button-add-first"
                     >
                       <Plus className="w-4 h-4 mr-2" />
-                      Add Subject
-                    </Button>
-                    <Button
-                      onClick={handleSave}
-                      disabled={saveMutation.isPending}
-                      className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500"
-                      data-testid="button-save"
-                    >
-                      {saveMutation.isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                      ) : (
-                        <Save className="w-4 h-4 mr-2" />
-                      )}
-                      Save Academic History
+                      Add your first subject
                     </Button>
                   </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-[1fr_120px_40px] gap-4 text-sm text-white/60 font-medium">
+                      <span>Subject</span>
+                      <span>Grade</span>
+                      <span></span>
+                    </div>
+                    {entries.map((entry, index) => (
+                      <div key={index} className="grid grid-cols-[1fr_120px_40px] gap-4" data-testid={`row-entry-${index}`}>
+                        <Input
+                          value={entry.subject}
+                          onChange={(e) => updateEntry(index, "subject", e.target.value)}
+                          placeholder="e.g., Computer Science"
+                          className="bg-white/5 border-white/10 text-white placeholder:text-white/40"
+                          data-testid={`input-subject-${index}`}
+                        />
+                        <Select
+                          value={entry.grade}
+                          onValueChange={(value) => updateEntry(index, "grade", value)}
+                        >
+                          <SelectTrigger 
+                            className="bg-white/5 border-white/10 text-white"
+                            data-testid={`select-grade-${index}`}
+                          >
+                            <SelectValue placeholder="Grade" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {gradeOptions.map((grade) => (
+                              <SelectItem key={grade} value={grade}>
+                                {grade}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeEntry(index)}
+                          className="text-white/60 hover:text-red-400"
+                          data-testid={`button-remove-${index}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </>
                 )}
-              </>
-            )}
+              </div>
+
+              {entries.length > 0 && (
+                <div className="flex flex-wrap gap-4 justify-between pt-4 border-t border-white/10">
+                  <Button
+                    onClick={addEntry}
+                    variant="outline"
+                    className="border-white/20 text-white"
+                    data-testid="button-add"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Subject
+                  </Button>
+                  <Button
+                    onClick={handleSave}
+                    disabled={saveMutation.isPending}
+                    className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500"
+                    data-testid="button-save"
+                  >
+                    {saveMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
+                    Save Academic History
+                  </Button>
+                </div>
+              )}
+            </>
           </GlassCard>
         </div>
       </main>
