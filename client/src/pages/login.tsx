@@ -62,9 +62,9 @@ export default function LoginPage() {
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-100/30 via-transparent to-transparent" />
       
-      <GlassCard className="w-full max-w-md p-8 relative z-10">
+      <GlassCard className="w-full max-w-md p-8 relative z-10 bg-card">
         <div className="text-center mb-8">
-          <img src={logoImage} alt="MindSpark E-Learning" className="h-40 w-auto mx-auto mb-4" data-testid="text-title" />
+          <img src={logoImage} alt="MindSpark E-Learning" className="h-36 w-auto mx-auto" data-testid="text-title" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
