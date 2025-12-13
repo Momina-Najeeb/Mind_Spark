@@ -91,8 +91,8 @@ export default function AcademicHistoryPage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-100/30 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 pt-24 pb-12 px-4 md:px-8">
@@ -100,13 +100,13 @@ export default function AcademicHistoryPage() {
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
-                <GraduationCap className="w-5 h-5 text-white" />
+                <GraduationCap className="w-5 h-5 text-foreground" />
               </div>
-              <h1 className="text-3xl font-bold text-white" data-testid="text-title">
+              <h1 className="text-3xl font-bold text-foreground" data-testid="text-title">
                 Academic History
               </h1>
             </div>
-            <p className="text-white/60">
+            <p className="text-foreground/60">
               Enter your subjects and grades to get personalized recommendations
             </p>
           </div>
@@ -116,9 +116,9 @@ export default function AcademicHistoryPage() {
               <div className="space-y-4">
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="flex gap-4">
-                    <Skeleton className="flex-1 h-10 bg-white/10" />
-                    <Skeleton className="w-32 h-10 bg-white/10" />
-                    <Skeleton className="w-10 h-10 bg-white/10" />
+                    <Skeleton className="flex-1 h-10 bg-card" />
+                    <Skeleton className="w-32 h-10 bg-card" />
+                    <Skeleton className="w-10 h-10 bg-card" />
                   </div>
                 ))}
               </div>
@@ -127,12 +127,12 @@ export default function AcademicHistoryPage() {
                 <div className="space-y-4 mb-6">
                   {entries.length === 0 ? (
                     <div className="text-center py-8">
-                      <GraduationCap className="w-12 h-12 text-white/30 mx-auto mb-3" />
-                      <p className="text-white/60 mb-4">No academic history yet</p>
+                      <GraduationCap className="w-12 h-12 text-foreground/30 mx-auto mb-3" />
+                      <p className="text-foreground/60 mb-4">No academic history yet</p>
                       <Button
                         onClick={addEntry}
                         variant="outline"
-                        className="border-white/20 text-white"
+                        className="border-border text-foreground"
                         data-testid="button-add-first"
                       >
                         <Plus className="w-4 h-4 mr-2" />
@@ -141,7 +141,7 @@ export default function AcademicHistoryPage() {
                     </div>
                   ) : (
                     <>
-                      <div className="grid grid-cols-[1fr_120px_40px] gap-4 text-sm text-white/60 font-medium">
+                      <div className="grid grid-cols-[1fr_120px_40px] gap-4 text-sm text-foreground/60 font-medium">
                         <span>Subject</span>
                         <span>Grade</span>
                         <span></span>
@@ -152,7 +152,7 @@ export default function AcademicHistoryPage() {
                             value={entry.subject}
                             onChange={(e) => updateEntry(index, "subject", e.target.value)}
                             placeholder="e.g., Computer Science"
-                            className="bg-white/5 border-white/10 text-white placeholder:text-white/40"
+                            className="bg-card/50 border-border text-foreground placeholder:text-foreground/40"
                             data-testid={`input-subject-${index}`}
                           />
                           <Select
@@ -160,7 +160,7 @@ export default function AcademicHistoryPage() {
                             onValueChange={(value) => updateEntry(index, "grade", value)}
                           >
                             <SelectTrigger 
-                              className="bg-white/5 border-white/10 text-white"
+                              className="bg-card/50 border-border text-foreground"
                               data-testid={`select-grade-${index}`}
                             >
                               <SelectValue placeholder="Grade" />
@@ -177,7 +177,7 @@ export default function AcademicHistoryPage() {
                             variant="ghost"
                             size="icon"
                             onClick={() => removeEntry(index)}
-                            className="text-white/60 hover:text-red-400"
+                            className="text-foreground/60 hover:text-red-400"
                             data-testid={`button-remove-${index}`}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -189,11 +189,11 @@ export default function AcademicHistoryPage() {
                 </div>
 
                 {entries.length > 0 && (
-                  <div className="flex flex-wrap gap-4 justify-between pt-4 border-t border-white/10">
+                  <div className="flex flex-wrap gap-4 justify-between pt-4 border-t border-border">
                     <Button
                       onClick={addEntry}
                       variant="outline"
-                      className="border-white/20 text-white"
+                      className="border-border text-foreground"
                       data-testid="button-add"
                     >
                       <Plus className="w-4 h-4 mr-2" />

@@ -37,7 +37,7 @@ function ContentCard({
       case "flashcard":
         return <Brain className="w-8 h-8 text-green-400" />;
       default:
-        return <BookOpen className="w-8 h-8 text-white/60" />;
+        return <BookOpen className="w-8 h-8 text-foreground/60" />;
     }
   };
 
@@ -57,16 +57,16 @@ function ContentCard({
   return (
     <GlassCard className="p-6 hover-elevate cursor-pointer" data-testid={`content-${type}-${title.replace(/\s+/g, '-').toLowerCase()}`}>
       <div className="flex items-start gap-4">
-        <div className="p-3 rounded-xl bg-white/5">
+        <div className="p-3 rounded-xl bg-card/50">
           {getIcon()}
         </div>
         <div className="flex-1">
-          <Badge variant="secondary" className="mb-2 bg-white/10 text-white/70 border-0">
+          <Badge variant="secondary" className="mb-2 bg-card text-foreground/70 border-0">
             {getTypeLabel()}
           </Badge>
-          <h3 className="text-lg font-semibold text-white mb-1">{title}</h3>
+          <h3 className="text-lg font-semibold text-foreground mb-1">{title}</h3>
           {description && (
-            <p className="text-white/60 text-sm">{description}</p>
+            <p className="text-foreground/60 text-sm">{description}</p>
           )}
         </div>
       </div>
@@ -103,14 +103,14 @@ export default function CourseDetailPage() {
   const flashcards = course?.content?.filter(c => c.type === "flashcard") || [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-100/30 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 container mx-auto px-4 py-8">
         <div className="mb-6">
           <Link href="/dashboard">
-            <Button variant="ghost" className="text-white/70 mb-4" data-testid="button-back">
+            <Button variant="ghost" className="text-foreground/70 mb-4" data-testid="button-back">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Dashboard
             </Button>
@@ -119,9 +119,9 @@ export default function CourseDetailPage() {
 
         {isLoading ? (
           <div className="space-y-6">
-            <Skeleton className="h-12 w-3/4 bg-white/10" />
-            <Skeleton className="h-6 w-full bg-white/10" />
-            <Skeleton className="h-64 w-full bg-white/10" />
+            <Skeleton className="h-12 w-3/4 bg-card" />
+            <Skeleton className="h-6 w-full bg-card" />
+            <Skeleton className="h-64 w-full bg-card" />
           </div>
         ) : course ? (
           <>
@@ -134,10 +134,10 @@ export default function CourseDetailPage() {
                   >
                     <BookOpen className="w-8 h-8" style={{ color: course.iconColor || "#8b5cf6" }} />
                   </div>
-                  <h1 className="text-3xl font-bold text-white mb-3" data-testid="text-course-title">
+                  <h1 className="text-3xl font-bold text-foreground mb-3" data-testid="text-course-title">
                     {course.title}
                   </h1>
-                  <p className="text-white/70 text-lg mb-4" data-testid="text-course-description">
+                  <p className="text-foreground/70 text-lg mb-4" data-testid="text-course-description">
                     {course.description}
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -150,7 +150,7 @@ export default function CourseDetailPage() {
                         {tag}
                       </Badge>
                     ))}
-                    <Badge variant="outline" className="text-white/60 border-white/20">
+                    <Badge variant="outline" className="text-foreground/60 border-border">
                       {course.level}
                     </Badge>
                   </div>
@@ -158,7 +158,7 @@ export default function CourseDetailPage() {
                 <div className="flex flex-col gap-3">
                   <Button
                     onClick={() => setLocation(`/quiz/${course.id}`)}
-                    className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white"
+                    className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-foreground"
                     data-testid="button-start-quiz"
                   >
                     <Play className="w-4 h-4 mr-2" />
@@ -169,7 +169,7 @@ export default function CourseDetailPage() {
             </GlassCard>
 
             <Tabs defaultValue="all" className="space-y-6">
-              <TabsList className="bg-white/5 border border-white/10">
+              <TabsList className="bg-card/50 border border-border">
                 <TabsTrigger value="all" className="data-[state=active]:bg-amber-600" data-testid="tab-all">
                   <Layers className="w-4 h-4 mr-2" />
                   All Content
@@ -191,8 +191,8 @@ export default function CourseDetailPage() {
               <TabsContent value="all" className="space-y-4">
                 {(course.content || []).length === 0 ? (
                   <GlassCard className="p-8 text-center">
-                    <BookOpen className="w-12 h-12 text-white/40 mx-auto mb-4" />
-                    <p className="text-white/60">No content available for this course yet.</p>
+                    <BookOpen className="w-12 h-12 text-foreground/40 mx-auto mb-4" />
+                    <p className="text-foreground/60">No content available for this course yet.</p>
                   </GlassCard>
                 ) : (
                   (course.content || []).map((content, index) => (
@@ -209,8 +209,8 @@ export default function CourseDetailPage() {
               <TabsContent value="videos" className="space-y-4">
                 {videos.length === 0 ? (
                   <GlassCard className="p-8 text-center">
-                    <PlayCircle className="w-12 h-12 text-white/40 mx-auto mb-4" />
-                    <p className="text-white/60">No video lectures available.</p>
+                    <PlayCircle className="w-12 h-12 text-foreground/40 mx-auto mb-4" />
+                    <p className="text-foreground/60">No video lectures available.</p>
                   </GlassCard>
                 ) : (
                   videos.map((content, index) => (
@@ -227,8 +227,8 @@ export default function CourseDetailPage() {
               <TabsContent value="notes" className="space-y-4">
                 {notes.length === 0 ? (
                   <GlassCard className="p-8 text-center">
-                    <FileText className="w-12 h-12 text-white/40 mx-auto mb-4" />
-                    <p className="text-white/60">No reading notes available.</p>
+                    <FileText className="w-12 h-12 text-foreground/40 mx-auto mb-4" />
+                    <p className="text-foreground/60">No reading notes available.</p>
                   </GlassCard>
                 ) : (
                   notes.map((content, index) => (
@@ -245,8 +245,8 @@ export default function CourseDetailPage() {
               <TabsContent value="flashcards" className="space-y-4">
                 {flashcards.length === 0 ? (
                   <GlassCard className="p-8 text-center">
-                    <Brain className="w-12 h-12 text-white/40 mx-auto mb-4" />
-                    <p className="text-white/60">No flashcards available.</p>
+                    <Brain className="w-12 h-12 text-foreground/40 mx-auto mb-4" />
+                    <p className="text-foreground/60">No flashcards available.</p>
                   </GlassCard>
                 ) : (
                   flashcards.map((content, index) => (
@@ -263,7 +263,7 @@ export default function CourseDetailPage() {
           </>
         ) : (
           <GlassCard className="p-8 text-center">
-            <p className="text-white/60">Course not found.</p>
+            <p className="text-foreground/60">Course not found.</p>
           </GlassCard>
         )}
       </main>

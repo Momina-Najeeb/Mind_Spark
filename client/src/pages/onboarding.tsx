@@ -90,16 +90,16 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-100/30 via-transparent to-transparent" />
       
       <div className="w-full max-w-4xl relative z-10">
         <div className="text-center mb-8">
           <img src={logoImage} alt="MindSpark E-Learning" className="h-24 w-auto mx-auto mb-4 rounded-xl" />
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3" data-testid="text-title">
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3" data-testid="text-title">
             How do you like to learn?
           </h1>
-          <p className="text-white/60 text-lg" data-testid="text-subtitle">
+          <p className="text-foreground/60 text-lg" data-testid="text-subtitle">
             We'll personalize your experience based on your preference
           </p>
         </div>
@@ -111,7 +111,7 @@ export default function OnboardingPage() {
               hover
               className={cn(
                 "p-6 cursor-pointer transition-all duration-300",
-                selected === option.id && "ring-2 ring-amber-500 shadow-lg shadow-amber-500/30 bg-white/10"
+                selected === option.id && "ring-2 ring-amber-500 shadow-lg shadow-amber-500/30 bg-card"
               )}
               data-testid={`card-${option.id}`}
             >
@@ -124,12 +124,12 @@ export default function OnboardingPage() {
                   "w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center mb-4",
                   option.gradient
                 )}>
-                  <option.icon className="w-6 h-6 text-white" />
+                  <option.icon className="w-6 h-6 text-foreground" />
                 </div>
-                <h3 className="text-xl font-semibold text-white mb-2">
+                <h3 className="text-xl font-semibold text-foreground mb-2">
                   {option.title}
                 </h3>
-                <p className="text-white/60">
+                <p className="text-foreground/60">
                   {option.description}
                 </p>
               </button>
@@ -141,7 +141,7 @@ export default function OnboardingPage() {
           <Button
             onClick={handleContinue}
             disabled={!selected || preferenceMutation.isPending}
-            className="px-8 py-6 text-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-semibold shadow-lg hover:shadow-amber-500/30 transition-all duration-300"
+            className="px-8 py-6 text-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-foreground font-semibold shadow-lg hover:shadow-amber-500/30 transition-all duration-300"
             data-testid="button-continue"
           >
             {preferenceMutation.isPending ? (

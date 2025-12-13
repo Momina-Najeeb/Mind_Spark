@@ -74,16 +74,16 @@ export default function ChatPage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900 flex flex-col">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50 flex flex-col">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-100/30 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 flex-1 flex flex-col pt-20 pb-4 px-4 md:px-8 max-w-4xl mx-auto w-full">
         <div className="mb-6">
-          <h1 className="text-2xl md:text-3xl font-bold text-white" data-testid="text-title">
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground" data-testid="text-title">
             AI Course Advisor
           </h1>
-          <p className="text-white/60">
+          <p className="text-foreground/60">
             Get personalized course recommendations based on your profile
           </p>
         </div>
@@ -100,15 +100,15 @@ export default function ChatPage() {
               >
                 {message.role === "bot" && (
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center flex-shrink-0">
-                    <Sparkles className="w-4 h-4 text-white" />
+                    <Sparkles className="w-4 h-4 text-foreground" />
                   </div>
                 )}
                 <div
                   className={cn(
                     "max-w-[80%] px-4 py-3 rounded-2xl",
                     message.role === "user"
-                      ? "bg-gradient-to-r from-amber-500 to-orange-500 rounded-tr-sm text-white"
-                      : "bg-white/10 rounded-tl-sm text-white/90"
+                      ? "bg-gradient-to-r from-amber-500 to-orange-500 rounded-tr-sm text-foreground"
+                      : "bg-card rounded-tl-sm text-foreground/90"
                   )}
                   data-testid={`message-${message.role}-${index}`}
                 >
@@ -116,7 +116,7 @@ export default function ChatPage() {
                 </div>
                 {message.role === "user" && (
                   <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-                    <User className="w-4 h-4 text-white" />
+                    <User className="w-4 h-4 text-foreground" />
                   </div>
                 )}
               </div>
@@ -125,9 +125,9 @@ export default function ChatPage() {
             {chatMutation.isPending && (
               <div className="flex gap-3 justify-start">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="w-4 h-4 text-white" />
+                  <Sparkles className="w-4 h-4 text-foreground" />
                 </div>
-                <div className="bg-white/10 rounded-2xl rounded-tl-sm px-4 py-3">
+                <div className="bg-card rounded-2xl rounded-tl-sm px-4 py-3">
                   <div className="flex gap-2">
                     <Skeleton className="w-2 h-2 rounded-full bg-white/40 animate-pulse" />
                     <Skeleton className="w-2 h-2 rounded-full bg-white/40 animate-pulse delay-150" />
@@ -139,14 +139,14 @@ export default function ChatPage() {
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="p-4 border-t border-white/10">
+          <div className="p-4 border-t border-border">
             <div className="flex gap-3">
               <Textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask about courses, learning paths, or career advice..."
-                className="flex-1 min-h-[48px] max-h-32 bg-white/5 border-white/10 text-white placeholder:text-white/40 resize-none"
+                className="flex-1 min-h-[48px] max-h-32 bg-card/50 border-border text-foreground placeholder:text-foreground/40 resize-none"
                 data-testid="input-message"
               />
               <Button

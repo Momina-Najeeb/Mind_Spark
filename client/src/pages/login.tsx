@@ -59,8 +59,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-100/30 via-transparent to-transparent" />
       
       <GlassCard className="w-full max-w-md p-8 relative z-10">
         <div className="text-center mb-8">
@@ -69,36 +69,36 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="name" className="text-white/70 text-sm font-medium">
+            <Label htmlFor="name" className="text-foreground/70 text-sm font-medium">
               Your Name
             </Label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
               <Input
                 id="name"
                 type="text"
                 placeholder="Enter your name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="pl-10 bg-card/50 border-border text-foreground placeholder:text-foreground/40 focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 data-testid="input-name"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-white/70 text-sm font-medium">
+            <Label htmlFor="email" className="text-foreground/70 text-sm font-medium">
               Email Address
             </Label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
               <Input
                 id="email"
                 type="email"
                 placeholder="you@university.edu"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="pl-10 bg-card/50 border-border text-foreground placeholder:text-foreground/40 focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 data-testid="input-email"
               />
             </div>
@@ -107,7 +107,7 @@ export default function LoginPage() {
           <Button
             type="submit"
             disabled={loginMutation.isPending}
-            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-semibold shadow-lg hover:shadow-amber-500/30 transition-all duration-300"
+            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-foreground font-semibold shadow-lg hover:shadow-amber-500/30 transition-all duration-300"
             data-testid="button-continue"
           >
             {loginMutation.isPending ? (
@@ -121,7 +121,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <p className="text-center text-white/40 text-sm mt-6">
+        <p className="text-center text-foreground/40 text-sm mt-6">
           No password needed - just your identity
         </p>
       </GlassCard>

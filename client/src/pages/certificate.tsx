@@ -39,13 +39,13 @@ export default function CertificatePage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900 flex flex-col items-center justify-center p-4 md:p-8">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-800/30 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50 flex flex-col items-center justify-center p-4 md:p-8">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-orange-100/40 via-transparent to-transparent" />
       
       <div className="relative z-10 w-full max-w-4xl">
         <div className="flex justify-between items-center mb-6">
           <Link href="/dashboard">
-            <Button variant="ghost" className="text-white/70" data-testid="button-back">
+            <Button variant="ghost" className="text-foreground/70" data-testid="button-back">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Dashboard
             </Button>
@@ -53,8 +53,8 @@ export default function CertificatePage() {
         </div>
 
         {isLoading ? (
-          <div className="aspect-[1.414] bg-white/5 rounded-3xl p-8">
-            <Skeleton className="w-full h-full bg-white/10" />
+          <div className="aspect-[1.414] bg-card/50 rounded-3xl p-8">
+            <Skeleton className="w-full h-full bg-card" />
           </div>
         ) : (
           <div 
@@ -81,7 +81,7 @@ export default function CertificatePage() {
               </div>
 
               <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center mb-4 md:mb-6 shadow-lg">
-                <Award className="w-8 h-8 md:w-10 md:h-10 text-white" />
+                <Award className="w-8 h-8 md:w-10 md:h-10 text-foreground" />
               </div>
 
               <h1 className="text-2xl md:text-4xl font-bold text-slate-800 mb-2 text-center" style={{ fontFamily: "Playfair Display, serif" }}>
@@ -121,7 +121,7 @@ export default function CertificatePage() {
               <div className="absolute bottom-8 md:bottom-16 left-1/2 -translate-x-1/2">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 md:w-8 md:h-8 rounded-lg bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
-                    <Award className="w-3 h-3 md:w-4 md:h-4 text-white" />
+                    <Award className="w-3 h-3 md:w-4 md:h-4 text-foreground" />
                   </div>
                   <span className="text-slate-700 font-semibold text-sm md:text-base">MindSpark</span>
                 </div>
@@ -132,7 +132,7 @@ export default function CertificatePage() {
 
         <div className="flex justify-center mt-6 gap-4">
           <Link href="/dashboard">
-            <Button variant="outline" className="border-white/20 text-white" data-testid="button-dashboard">
+            <Button variant="outline" className="border-border text-foreground" data-testid="button-dashboard">
               Back to Courses
             </Button>
           </Link>

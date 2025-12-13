@@ -154,8 +154,8 @@ export default function QuizPage() {
   if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/20 to-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-transparent to-transparent" />
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-100/30 via-transparent to-transparent" />
       <Navbar />
       
       <main className="relative z-10 pt-24 pb-12 px-4 md:px-8">
@@ -164,10 +164,10 @@ export default function QuizPage() {
             <GlassCard className="p-8">
               <div className="flex flex-col items-center gap-4">
                 <Loader2 className="w-12 h-12 text-amber-500 animate-spin" />
-                <p className="text-white/60 text-center">
+                <p className="text-foreground/60 text-center">
                   Generating quiz questions using AI...
                 </p>
-                <p className="text-white/40 text-sm text-center">
+                <p className="text-foreground/40 text-sm text-center">
                   This may take a moment
                 </p>
               </div>
@@ -175,8 +175,8 @@ export default function QuizPage() {
           ) : error ? (
             <GlassCard className="p-8 text-center">
               <XCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-white mb-2">Failed to generate quiz</h2>
-              <p className="text-white/60 mb-4">There was an error generating the quiz. Please try again.</p>
+              <h2 className="text-xl font-semibold text-foreground mb-2">Failed to generate quiz</h2>
+              <p className="text-foreground/60 mb-4">There was an error generating the quiz. Please try again.</p>
               <Button onClick={() => refetch()} className="bg-gradient-to-r from-amber-500 to-orange-500">
                 <RotateCcw className="w-4 h-4 mr-2" />
                 Try Again
@@ -194,16 +194,16 @@ export default function QuizPage() {
                   : "bg-gradient-to-br from-orange-500 to-red-500"
               )}>
                 {passed ? (
-                  <Trophy className="w-10 h-10 text-white" />
+                  <Trophy className="w-10 h-10 text-foreground" />
                 ) : (
-                  <RotateCcw className="w-10 h-10 text-white" />
+                  <RotateCcw className="w-10 h-10 text-foreground" />
                 )}
               </div>
 
-              <h2 className="text-3xl font-bold text-white mb-2" data-testid="text-score">
+              <h2 className="text-3xl font-bold text-foreground mb-2" data-testid="text-score">
                 You scored {score}%
               </h2>
-              <p className="text-white/60 mb-6">
+              <p className="text-foreground/60 mb-6">
                 {passed
                   ? "Congratulations! You've passed the quiz."
                   : "Keep practicing! You need 70% to pass."}
@@ -221,14 +221,14 @@ export default function QuizPage() {
                 <Button
                   variant="outline"
                   onClick={handleRetry}
-                  className="border-white/20 text-white"
+                  className="border-border text-foreground"
                   data-testid="button-retry"
                 >
                   <RotateCcw className="w-4 h-4 mr-2" />
                   Try Again
                 </Button>
                 <Link href="/dashboard">
-                  <Button variant="ghost" className="text-white/70" data-testid="button-dashboard">
+                  <Button variant="ghost" className="text-foreground/70" data-testid="button-dashboard">
                     Back to Dashboard
                   </Button>
                 </Link>
@@ -240,13 +240,13 @@ export default function QuizPage() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
-                      <BookOpen className="w-5 h-5 text-white" />
+                      <BookOpen className="w-5 h-5 text-foreground" />
                     </div>
                     <div>
-                      <h1 className="text-xl font-semibold text-white" data-testid="text-course-title">
+                      <h1 className="text-xl font-semibold text-foreground" data-testid="text-course-title">
                         {course?.title || "Quiz"}
                       </h1>
-                      <p className="text-white/60 text-sm">
+                      <p className="text-foreground/60 text-sm">
                         Question {currentQuestion + 1} of {totalQuestions}
                       </p>
                     </div>
@@ -254,12 +254,12 @@ export default function QuizPage() {
                 </div>
                 <Progress 
                   value={((currentQuestion + 1) / totalQuestions) * 100} 
-                  className="h-2 bg-white/10"
+                  className="h-2 bg-card"
                 />
               </div>
 
               <GlassCard className="p-8">
-                <h2 className="text-xl md:text-2xl font-semibold text-white mb-6" data-testid="text-question">
+                <h2 className="text-xl md:text-2xl font-semibold text-foreground mb-6" data-testid="text-question">
                   {question.question}
                 </h2>
 
@@ -276,7 +276,7 @@ export default function QuizPage() {
                         disabled={showResult}
                         className={cn(
                           "w-full text-left p-4 rounded-xl border-2 transition-all duration-200",
-                          !showCorrectness && !isSelected && "border-white/10 bg-white/5 hover:bg-white/10 hover:border-amber-500/50",
+                          !showCorrectness && !isSelected && "border-border bg-card/50 hover:bg-card hover:border-amber-500/50",
                           !showCorrectness && isSelected && "border-amber-500 bg-amber-500/20",
                           showCorrectness && isCorrect && "border-green-500 bg-green-500/20",
                           showCorrectness && isSelected && !isCorrect && "border-red-500 bg-red-500/20"
@@ -286,10 +286,10 @@ export default function QuizPage() {
                         <div className="flex items-center gap-3">
                           <div className={cn(
                             "w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold",
-                            !showCorrectness && !isSelected && "bg-white/10 text-white/70",
-                            !showCorrectness && isSelected && "bg-amber-500 text-white",
-                            showCorrectness && isCorrect && "bg-green-500 text-white",
-                            showCorrectness && isSelected && !isCorrect && "bg-red-500 text-white"
+                            !showCorrectness && !isSelected && "bg-card text-foreground/70",
+                            !showCorrectness && isSelected && "bg-amber-500 text-foreground",
+                            showCorrectness && isCorrect && "bg-green-500 text-foreground",
+                            showCorrectness && isSelected && !isCorrect && "bg-red-500 text-foreground"
                           )}>
                             {showCorrectness ? (
                               isCorrect ? <CheckCircle2 className="w-5 h-5" /> : 
@@ -299,7 +299,7 @@ export default function QuizPage() {
                               String.fromCharCode(65 + index)
                             )}
                           </div>
-                          <span className="text-white">{option}</span>
+                          <span className="text-foreground">{option}</span>
                         </div>
                       </button>
                     );
@@ -337,7 +337,7 @@ export default function QuizPage() {
             </>
           ) : (
             <GlassCard className="p-8 text-center">
-              <p className="text-white/60">No questions available</p>
+              <p className="text-foreground/60">No questions available</p>
             </GlassCard>
           )}
         </div>
