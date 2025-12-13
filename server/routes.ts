@@ -12,6 +12,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { ZodError } from "zod";
+import bcrypt from "bcrypt";
 
 const HF_API_KEY = process.env.HF_API_KEY;
 const HF_MODEL = process.env.HF_MODEL || "meta-llama/Meta-Llama-3-8B-Instruct";
@@ -130,13 +131,23 @@ export async function registerRoutes(
       let user = await storage.getUserByEmail(data.email);
       
       if (!user) {
+        // Register new user with hashed password
+        const hashedPassword = await bcrypt.hash(data.password, 10);
         user = await storage.createUser({
           name: data.name,
           email: data.email,
+          password: hashedPassword,
           learningPreference: null,
           academicHistory: [],
           completedCourses: [],
         });
+      } else {
+        // Verify password for existing user
+        const isValidPassword = await bcrypt.compare(data.password, user.password);
+        if (!isValidPassword) {
+          res.status(401).json({ error: "Invalid password" });
+          return;
+        }
       }
 
       res.json({
