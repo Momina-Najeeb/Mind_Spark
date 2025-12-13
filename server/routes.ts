@@ -143,10 +143,16 @@ export async function registerRoutes(
         });
       } else {
         // Verify password for existing user
-        const isValidPassword = await bcrypt.compare(data.password, user.password);
-        if (!isValidPassword) {
-          res.status(401).json({ error: "Invalid password" });
-          return;
+        // If user has no password (legacy account), set it now
+        if (!user.password) {
+          const hashedPassword = await bcrypt.hash(data.password, 10);
+          await storage.updateUserPassword(user.id, hashedPassword);
+        } else {
+          const isValidPassword = await bcrypt.compare(data.password, user.password);
+          if (!isValidPassword) {
+            res.status(401).json({ error: "Invalid password" });
+            return;
+          }
         }
       }
 

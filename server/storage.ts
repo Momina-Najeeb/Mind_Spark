@@ -22,6 +22,7 @@ export interface IStorage {
   updateUserPreference(id: string, preference: LearningPreference): Promise<User | undefined>;
   updateUserAcademicHistory(id: string, history: AcademicHistoryEntry[]): Promise<User | undefined>;
   addCompletedCourse(userId: string, courseId: string): Promise<User | undefined>;
+  updateUserPassword(id: string, password: string): Promise<User | undefined>;
   
   // Course operations
   getAllCourses(): Promise<Course[]>;
@@ -86,6 +87,15 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return updatedUser || undefined;
+  }
+
+  async updateUserPassword(id: string, password: string): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ password })
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
   }
 
   async getAllCourses(): Promise<Course[]> {
