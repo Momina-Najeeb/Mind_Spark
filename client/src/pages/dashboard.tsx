@@ -9,11 +9,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { 
   BookOpen, 
   Play, 
-  Sparkles,
   GraduationCap,
   TrendingUp
 } from "lucide-react";
 import { getStoredUser, getUserId } from "@/lib/auth";
+import logoImage from "@assets/image_1765655054243.png";
 import type { Course } from "@shared/schema";
 
 function CourseCard({ course }: { course: Course }) {
@@ -129,9 +129,7 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-foreground" />
-              </div>
+              <img src={logoImage} alt="MindSpark" className="w-10 h-10" />
               <h1 className="text-3xl md:text-4xl font-bold text-foreground" data-testid="text-welcome">
                 Welcome back, {user?.userName || "Learner"}
               </h1>
