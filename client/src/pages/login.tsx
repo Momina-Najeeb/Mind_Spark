@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { GlassCard } from "@/components/glass-card";
 import { Mail, User, ArrowRight, Loader2 } from "lucide-react";
 import { setStoredUser } from "@/lib/auth";
-import logoImage from "@assets/image_1765653181679.png";
+import logoImage from "@assets/image_1765655054243.png";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 

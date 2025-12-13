@@ -8,7 +8,7 @@ import {
   TrendingUp
 } from "lucide-react";
 import { getStoredUser, clearStoredUser } from "@/lib/auth";
-import logoImage from "@assets/image_1765653181679.png";
+import logoImage from "@assets/image_1765655054243.png";
 
 export function Navbar() {
   const [location, setLocation] = useLocation();

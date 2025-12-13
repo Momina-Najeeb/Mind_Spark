@@ -12,7 +12,7 @@ import {
   Loader2
 } from "lucide-react";
 import { getStoredUser, setStoredUser, getUserId } from "@/lib/auth";
-import logoImage from "@assets/image_1765653181679.png";
+import logoImage from "@assets/image_1765655054243.png";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
