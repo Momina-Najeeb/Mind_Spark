@@ -38,6 +38,7 @@ export const users = pgTable("users", {
   id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  password: text("password").notNull(),
   learningPreference: text("learning_preference"),
   academicHistory: jsonb("academic_history").$type<AcademicHistoryEntry[]>().default([]),
   completedCourses: jsonb("completed_courses").$type<string[]>().default([]),
@@ -98,6 +99,7 @@ export const insertQuizResultSchema = createInsertSchema(quizResults).omit({
 export const loginSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Valid email is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 // Update preference schema
