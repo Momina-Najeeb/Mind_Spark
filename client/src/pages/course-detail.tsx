@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useParams, Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { GlassCard } from "@/components/glass-card";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,9 @@ import {
   Brain
 } from "lucide-react";
 import { getUserId } from "@/lib/auth";
-import type { Course } from "@shared/schema";
+import type { Course, CourseLevelResource, Flashcard } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 function ContentCard({ 
   type, 
@@ -79,6 +81,8 @@ export default function CourseDetailPage() {
   const params = useParams<{ courseId: string }>();
   const courseId = params.courseId;
   const userId = getUserId();
+  const { toast } = useToast();
+  const [selectedLevel, setSelectedLevel] = useState<"beginner" | "intermediate" | "advanced">("beginner");
 
   useEffect(() => {
     if (!userId) {
@@ -96,11 +100,65 @@ export default function CourseDetailPage() {
     enabled: !!courseId,
   });
 
+  const { data: resources } = useQuery<CourseLevelResource[]>({
+    queryKey: ["/api/courses", courseId, "resources"],
+    queryFn: async () => {
+      const response = await fetch(`/api/courses/${courseId}/resources`);
+      if (!response.ok) throw new Error("Failed to fetch course resources");
+      return response.json();
+    },
+    enabled: !!courseId,
+  });
+
+  const {
+    data: flashcardsData,
+    isLoading: flashcardsLoading,
+    refetch: refetchFlashcards,
+  } = useQuery<Flashcard[]>({
+    queryKey: ["/api/courses", courseId, "flashcards", selectedLevel],
+    queryFn: async () => {
+      const response = await fetch(`/api/courses/${courseId}/flashcards?level=${selectedLevel}`);
+      if (!response.ok) throw new Error("Failed to fetch flashcards");
+      return response.json();
+    },
+    enabled: !!courseId,
+  });
+
+  const generateFlashcardsMutation = useMutation({
+    mutationFn: async () => {
+      const levelResource = (resources || []).find((r) => r.level === selectedLevel);
+      const source: "notes" | "video" = levelResource?.notesUrl || levelResource?.notesText ? "notes" : "video";
+
+      const response = await apiRequest("POST", `/api/courses/${courseId}/flashcards/generate`, {
+        level: selectedLevel,
+        source,
+      });
+      return response.json();
+    },
+    onSuccess: async () => {
+      toast({
+        title: "Flashcards ready",
+        description: "AI-generated flashcards have been created for this level.",
+      });
+      await refetchFlashcards();
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to generate flashcards",
+        description: error instanceof Error ? error.message : "Please try again",
+        variant: "destructive",
+      });
+    },
+  });
+
   if (!userId) return null;
 
   const videos = course?.content?.filter(c => c.type === "video") || [];
   const notes = course?.content?.filter(c => c.type === "note") || [];
-  const flashcards = course?.content?.filter(c => c.type === "flashcard") || [];
+  const flashcardsContent = course?.content?.filter(c => c.type === "flashcard") || [];
+
+  const levelResource = (resources || []).find((r) => r.level === selectedLevel);
+  const levelFlashcards = flashcardsData || [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50">
@@ -168,6 +226,65 @@ export default function CourseDetailPage() {
               </div>
             </GlassCard>
 
+            <GlassCard className="p-6 mb-6 flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm text-foreground/60">Course Level</p>
+                  <p className="text-lg font-semibold text-foreground">{selectedLevel.charAt(0).toUpperCase() + selectedLevel.slice(1)}</p>
+                </div>
+                <div className="inline-flex rounded-full bg-card/60 p-1 text-xs font-medium">
+                  {(["beginner", "intermediate", "advanced"] as const).map((level) => (
+                    <button
+                      key={level}
+                      type="button"
+                      className={`px-4 py-1 rounded-full transition-colors ${
+                        selectedLevel === level
+                          ? "bg-gradient-to-r from-amber-500 to-orange-500 text-foreground"
+                          : "text-foreground/70"
+                      }`}
+                      onClick={() => setSelectedLevel(level)}
+                    >
+                      {level.charAt(0).toUpperCase() + level.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-foreground/60 flex-1">
+                  Watch the lecture or open the notes for the selected level.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    className="border-border text-foreground"
+                    disabled={!levelResource?.youtubeUrl}
+                    onClick={() => {
+                      if (levelResource?.youtubeUrl) {
+                        window.open(levelResource.youtubeUrl, "_blank", "noopener,noreferrer");
+                      }
+                    }}
+                  >
+                    <PlayCircle className="w-4 h-4 mr-2" />
+                    Watch Lecture
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="border-border text-foreground"
+                    disabled={!levelResource?.notesUrl}
+                    onClick={() => {
+                      if (levelResource?.notesUrl) {
+                        window.open(levelResource.notesUrl, "_blank", "noopener,noreferrer");
+                      }
+                    }}
+                  >
+                    <FileText className="w-4 h-4 mr-2" />
+                    Open Notes
+                  </Button>
+                </div>
+              </div>
+            </GlassCard>
+
             <Tabs defaultValue="all" className="space-y-6">
               <TabsList className="bg-card/50 border border-border">
                 <TabsTrigger value="all" className="data-[state=active]:bg-amber-600" data-testid="tab-all">
@@ -184,7 +301,7 @@ export default function CourseDetailPage() {
                 </TabsTrigger>
                 <TabsTrigger value="flashcards" className="data-[state=active]:bg-amber-600" data-testid="tab-flashcards">
                   <Brain className="w-4 h-4 mr-2" />
-                  Flashcards ({flashcards.length})
+                  Flashcards
                 </TabsTrigger>
               </TabsList>
 
@@ -243,21 +360,44 @@ export default function CourseDetailPage() {
               </TabsContent>
 
               <TabsContent value="flashcards" className="space-y-4">
-                {flashcards.length === 0 ? (
-                  <GlassCard className="p-8 text-center">
-                    <Brain className="w-12 h-12 text-foreground/40 mx-auto mb-4" />
-                    <p className="text-foreground/60">No flashcards available.</p>
-                  </GlassCard>
-                ) : (
-                  flashcards.map((content, index) => (
-                    <ContentCard
-                      key={index}
-                      type={content.type}
-                      title={content.title}
-                      description={content.description || content.text}
-                    />
-                  ))
-                )}
+                <GlassCard className="p-6 flex flex-col gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm text-foreground/60">AI Flashcards</p>
+                      <p className="text-lg font-semibold text-foreground">
+                        {selectedLevel.charAt(0).toUpperCase() + selectedLevel.slice(1)} level
+                      </p>
+                    </div>
+                    <Button
+                      onClick={() => generateFlashcardsMutation.mutate()}
+                      disabled={generateFlashcardsMutation.isPending}
+                      className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-foreground"
+                    >
+                      {generateFlashcardsMutation.isPending ? (
+                        <span>Generating...</span>
+                      ) : (
+                        <span>{levelFlashcards.length > 0 ? "Regenerate Flashcards" : "Generate Flashcards"}</span>
+                      )}
+                    </Button>
+                  </div>
+
+                  {flashcardsLoading ? (
+                    <p className="text-sm text-foreground/60">Loading flashcards...</p>
+                  ) : levelFlashcards.length === 0 ? (
+                    <p className="text-sm text-foreground/60">No flashcards yet for this level. Generate a set to get started.</p>
+                  ) : (
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {levelFlashcards.map((card) => (
+                        <GlassCard key={card.id} className="p-4 h-full flex flex-col justify-between">
+                          <div>
+                            <p className="font-semibold text-foreground mb-2">{card.question}</p>
+                            <p className="text-sm text-foreground/70">{card.answer}</p>
+                          </div>
+                        </GlassCard>
+                      ))}
+                    </div>
+                  )}
+                </GlassCard>
               </TabsContent>
             </Tabs>
           </>

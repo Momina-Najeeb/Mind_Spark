@@ -8,6 +8,10 @@ import { z } from "zod";
 export const learningPreferences = ["video", "notes", "flashcards", "mixed"] as const;
 export type LearningPreference = typeof learningPreferences[number];
 
+// Course level enum values
+export const courseLevels = ["beginner", "intermediate", "advanced"] as const;
+export type CourseLevel = typeof courseLevels[number];
+
 // Academic history entry type
 export const academicHistoryEntrySchema = z.object({
   subject: z.string().min(1),
@@ -57,6 +61,27 @@ export const courses = pgTable("courses", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Course level resources table
+export const courseLevelResources = pgTable("course_level_resources", {
+  id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
+  courseId: varchar("course_id", { length: 36 }).notNull(),
+  level: text("level").notNull(),
+  youtubeUrl: text("youtube_url").notNull(),
+  notesUrl: text("notes_url").notNull(),
+  notesText: text("notes_text"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Flashcards table
+export const flashcards = pgTable("flashcards", {
+  id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
+  courseId: varchar("course_id", { length: 36 }).notNull(),
+  level: text("level").notNull(),
+  question: text("question").notNull(),
+  answer: text("answer").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
   // Relations can be added here if needed
@@ -95,9 +120,24 @@ export const insertQuizResultSchema = createInsertSchema(quizResults).omit({
   completedAt: true,
 });
 
-// Login schema
-export const loginSchema = z.object({
+export const insertCourseLevelResourceSchema = createInsertSchema(courseLevelResources).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFlashcardSchema = createInsertSchema(flashcards).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Auth schemas
+export const signupSchema = z.object({
   name: z.string().min(1, "Name is required"),
+  email: z.string().email("Valid email is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+export const loginSchema = z.object({
   email: z.string().email("Valid email is required"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
@@ -125,6 +165,11 @@ export type InsertCourse = z.infer<typeof insertCourseSchema>;
 export type Course = typeof courses.$inferSelect;
 export type InsertQuizResult = z.infer<typeof insertQuizResultSchema>;
 export type QuizResult = typeof quizResults.$inferSelect;
+export type CourseLevelResource = typeof courseLevelResources.$inferSelect;
+export type InsertCourseLevelResource = z.infer<typeof insertCourseLevelResourceSchema>;
+export type Flashcard = typeof flashcards.$inferSelect;
+export type InsertFlashcard = z.infer<typeof insertFlashcardSchema>;
+export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type UpdatePreferenceInput = z.infer<typeof updatePreferenceSchema>;
 export type UpdateAcademicHistoryInput = z.infer<typeof updateAcademicHistorySchema>;

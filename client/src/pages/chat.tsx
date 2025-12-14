@@ -99,7 +99,7 @@ export default function ChatPage() {
                 )}
               >
                 {message.role === "bot" && (
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center flex-shrink-0">
                     <Sparkles className="w-4 h-4 text-foreground" />
                   </div>
                 )}
@@ -124,7 +124,7 @@ export default function ChatPage() {
             
             {chatMutation.isPending && (
               <div className="flex gap-3 justify-start">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center flex-shrink-0">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-4 h-4 text-foreground" />
                 </div>
                 <div className="bg-card rounded-2xl rounded-tl-sm px-4 py-3">

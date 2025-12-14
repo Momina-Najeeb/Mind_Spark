@@ -2,6 +2,8 @@ import {
   users, 
   courses,
   quizResults,
+  courseLevelResources,
+  flashcards,
   type User, 
   type InsertUser, 
   type Course,
@@ -9,7 +11,11 @@ import {
   type QuizResult,
   type InsertQuizResult,
   type AcademicHistoryEntry,
-  type LearningPreference
+  type LearningPreference,
+  type CourseLevelResource,
+  type InsertCourseLevelResource,
+  type Flashcard,
+  type InsertFlashcard,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -28,6 +34,12 @@ export interface IStorage {
   getAllCourses(): Promise<Course[]>;
   getCourse(id: string): Promise<Course | undefined>;
   createCourse(course: InsertCourse): Promise<Course>;
+  // Course level resources
+  getCourseLevelResources(courseId: string): Promise<CourseLevelResource[]>;
+  upsertCourseLevelResources(courseId: string, resources: InsertCourseLevelResource[]): Promise<CourseLevelResource[]>;
+  // Flashcards
+  getFlashcards(courseId: string, level: string): Promise<Flashcard[]>;
+  replaceFlashcards(courseId: string, level: string, cards: { question: string; answer: string }[]): Promise<Flashcard[]>;
   
   // Quiz result operations
   saveQuizResult(result: InsertQuizResult): Promise<QuizResult>;
@@ -113,6 +125,50 @@ export class DatabaseStorage implements IStorage {
       .values(insertCourse)
       .returning();
     return course;
+  }
+
+  async getCourseLevelResources(courseId: string): Promise<CourseLevelResource[]> {
+    return db
+      .select()
+      .from(courseLevelResources)
+      .where(eq(courseLevelResources.courseId, courseId));
+  }
+
+  async upsertCourseLevelResources(courseId: string, resources: InsertCourseLevelResource[]): Promise<CourseLevelResource[]> {
+    // Delete existing resources for this course then insert new ones
+    await db.delete(courseLevelResources).where(eq(courseLevelResources.courseId, courseId));
+
+    if (resources.length === 0) return [];
+
+    const rowsToInsert = resources.map((r) => ({ ...r, courseId }));
+    const inserted = await db
+      .insert(courseLevelResources)
+      .values(rowsToInsert)
+      .returning();
+    return inserted;
+  }
+
+  async getFlashcards(courseId: string, level: string): Promise<Flashcard[]> {
+    return db
+      .select()
+      .from(flashcards)
+      .where(and(eq(flashcards.courseId, courseId), eq(flashcards.level, level)))
+      .orderBy(desc(flashcards.createdAt));
+  }
+
+  async replaceFlashcards(courseId: string, level: string, cards: { question: string; answer: string }[]): Promise<Flashcard[]> {
+    await db
+      .delete(flashcards)
+      .where(and(eq(flashcards.courseId, courseId), eq(flashcards.level, level)));
+
+    if (cards.length === 0) return [];
+
+    const rowsToInsert = cards.map((c) => ({ ...c, courseId, level }));
+    const inserted = await db
+      .insert(flashcards)
+      .values(rowsToInsert)
+      .returning();
+    return inserted;
   }
 
   async saveQuizResult(result: InsertQuizResult): Promise<QuizResult> {

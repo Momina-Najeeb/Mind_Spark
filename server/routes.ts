@@ -2,13 +2,16 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
+  signupSchema,
   loginSchema, 
   updatePreferenceSchema, 
   updateAcademicHistorySchema,
   chatMessageSchema,
   insertQuizResultSchema,
+  courseLevels,
   type Course,
-  type AcademicHistoryEntry
+  type AcademicHistoryEntry,
+  type Flashcard,
 } from "@shared/schema";
 import { z } from "zod";
 import { ZodError } from "zod";
@@ -124,36 +127,59 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
-  app.post("/api/auth/login-or-register", async (req: Request, res: Response) => {
+  const courseLevelEnum = z.enum(courseLevels);
+
+  app.post("/api/auth/signup", async (req: Request, res: Response) => {
+    try {
+      const data = signupSchema.parse(req.body);
+
+      const existing = await storage.getUserByEmail(data.email);
+      if (existing) {
+        res.status(409).json({ error: "User already exists with this email" });
+        return;
+      }
+
+      const hashedPassword = await bcrypt.hash(data.password, 10);
+      const user = await storage.createUser({
+        name: data.name,
+        email: data.email,
+        password: hashedPassword,
+        learningPreference: null,
+        academicHistory: [],
+        completedCourses: [],
+      });
+
+      res.json({
+        message: "User registered",
+        userId: user.id,
+        name: user.name,
+        email: user.email,
+        learningPreference: user.learningPreference,
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ error: "Invalid input", details: error.errors });
+      } else {
+        console.error("Signup error:", error);
+        res.status(500).json({ error: "Internal server error" });
+      }
+    }
+  });
+
+  app.post("/api/auth/login", async (req: Request, res: Response) => {
     try {
       const data = loginSchema.parse(req.body);
-      
-      let user = await storage.getUserByEmail(data.email);
-      
-      if (!user) {
-        // Register new user with hashed password
-        const hashedPassword = await bcrypt.hash(data.password, 10);
-        user = await storage.createUser({
-          name: data.name,
-          email: data.email,
-          password: hashedPassword,
-          learningPreference: null,
-          academicHistory: [],
-          completedCourses: [],
-        });
-      } else {
-        // Verify password for existing user
-        // If user has no password (legacy account), set it now
-        if (!user.password) {
-          const hashedPassword = await bcrypt.hash(data.password, 10);
-          await storage.updateUserPassword(user.id, hashedPassword);
-        } else {
-          const isValidPassword = await bcrypt.compare(data.password, user.password);
-          if (!isValidPassword) {
-            res.status(401).json({ error: "Invalid password" });
-            return;
-          }
-        }
+
+      const user = await storage.getUserByEmail(data.email);
+      if (!user || !user.password) {
+        res.status(404).json({ error: "User not found, please sign up" });
+        return;
+      }
+
+      const isValidPassword = await bcrypt.compare(data.password, user.password);
+      if (!isValidPassword) {
+        res.status(401).json({ error: "Invalid credentials" });
+        return;
       }
 
       res.json({
@@ -289,6 +315,62 @@ export async function registerRoutes(
     }
   });
 
+  // Course level resources
+  app.get("/api/courses/:courseId/resources", async (req: Request, res: Response) => {
+    try {
+      const { courseId } = req.params;
+      const levelParam = req.query.level as string | undefined;
+
+      const resources = await storage.getCourseLevelResources(courseId);
+
+      const filtered = levelParam
+        ? resources.filter((r) => r.level === levelParam)
+        : resources;
+
+      res.json(filtered);
+    } catch (error) {
+      console.error("Get course resources error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/courses/:courseId/resources", async (req: Request, res: Response) => {
+    try {
+      const { courseId } = req.params;
+
+      const resourceSchema = z.object({
+        level: courseLevelEnum,
+        youtubeUrl: z.string().url(),
+        notesUrl: z.string().url(),
+        notesText: z.string().optional(),
+      });
+
+      const bodySchema = z.object({
+        resources: z.array(resourceSchema),
+      });
+
+      const data = bodySchema.parse(req.body);
+
+      const toInsert = data.resources.map((r) => ({
+        courseId,
+        level: r.level,
+        youtubeUrl: r.youtubeUrl,
+        notesUrl: r.notesUrl,
+        notesText: r.notesText,
+      }));
+
+      const saved = await storage.upsertCourseLevelResources(courseId, toInsert);
+      res.json(saved);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ error: "Invalid input", details: error.errors });
+      } else {
+        console.error("Upsert course resources error:", error);
+        res.status(500).json({ error: "Internal server error" });
+      }
+    }
+  });
+
   app.post("/api/recommend/by-user", async (req: Request, res: Response) => {
     try {
       const { userId } = req.body;
@@ -313,6 +395,103 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Recommendation error:", error);
       res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Flashcards
+  app.get("/api/courses/:courseId/flashcards", async (req: Request, res: Response) => {
+    try {
+      const { courseId } = req.params;
+      const level = req.query.level as string | undefined;
+
+      if (!level) {
+        res.status(400).json({ error: "Level query parameter is required" });
+        return;
+      }
+
+      const cards = await storage.getFlashcards(courseId, level);
+      res.json(cards);
+    } catch (error) {
+      console.error("Get flashcards error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/courses/:courseId/flashcards/generate", async (req: Request, res: Response) => {
+    try {
+      const { courseId } = req.params;
+
+      const bodySchema = z.object({
+        level: courseLevelEnum,
+        source: z.enum(["notes", "video"]),
+      });
+
+      const data = bodySchema.parse(req.body);
+
+      const course = await storage.getCourse(courseId);
+      if (!course) {
+        res.status(404).json({ error: "Course not found" });
+        return;
+      }
+
+      const resources = await storage.getCourseLevelResources(courseId);
+      const levelResource = resources.find((r) => r.level === data.level);
+
+      let contextText = "";
+      if (data.source === "notes") {
+        if (levelResource?.notesText) {
+          contextText = levelResource.notesText;
+        } else if (levelResource?.notesUrl) {
+          contextText = `Notes URL: ${levelResource.notesUrl}`;
+        }
+      } else if (data.source === "video" && levelResource?.youtubeUrl) {
+        contextText = `Video URL: ${levelResource.youtubeUrl}`;
+      }
+
+      const baseDescription = `${course.title}: ${course.description}`;
+
+      const systemPrompt = `You are a flashcard generator for a course platform. Return ONLY valid JSON with no extra text. Generate an array of flashcards in this exact format:
+[{"question": "...", "answer": "..."}]
+
+Questions should be clear and concise, and answers should be short (1-3 sentences).`;
+
+      const userPrompt = `Generate 12 helpful flashcards for the course.
+Course: ${baseDescription}
+Level: ${data.level}
+Context: ${contextText || "Use your general knowledge of the topic based on the course description."}`;
+
+      const messages: ChatMessage[] = [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ];
+
+      const responseText = await callHuggingFaceAPI(messages, 600);
+
+      const jsonMatch = responseText.match(/\[[\s\S]*\]/);
+      if (!jsonMatch) {
+        throw new Error("Could not extract JSON from flashcard response");
+      }
+
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error("Invalid flashcards format");
+      }
+
+      const cardsToSave: { question: string; answer: string }[] = parsed.slice(0, 20).map((c: any) => ({
+        question: String(c.question || ""),
+        answer: String(c.answer || ""),
+      }));
+
+      const saved = await storage.replaceFlashcards(courseId, data.level, cardsToSave);
+
+      res.json({ flashcards: saved });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ error: "Invalid input", details: error.errors });
+      } else {
+        console.error("Generate flashcards error:", error);
+        res.status(500).json({ error: "Failed to generate flashcards" });
+      }
     }
   });
 
