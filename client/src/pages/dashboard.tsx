@@ -211,9 +211,36 @@ export default function DashboardPage() {
                 <CourseCardSkeleton />
               </>
             ) : (
-              recommendations?.recommendations?.map((course) => (
-                <CourseCard key={course.id} course={course} />
-              ))
+              (() => {
+                const desiredOrder = [
+                  "Introduction to Python Programming",
+                  "Web Development Fundamentals",
+                  "Machine Learning Basics",
+                  "Database Design & SQL",
+                  "Advanced Mathematics for CS",
+                  "Mobile App Development",
+                  "Cybersecurity Fundamentals",
+                  "Cloud Computing with AWS",
+                  "Algorithms & Data Structures",
+                  "Data Science with Python",
+                ];
+
+                const courses = recommendations?.recommendations || [];
+
+                const orderedCourses = [...courses].sort((a, b) => {
+                  const indexA = desiredOrder.indexOf(a.title);
+                  const indexB = desiredOrder.indexOf(b.title);
+
+                  const safeA = indexA === -1 ? Number.MAX_SAFE_INTEGER : indexA;
+                  const safeB = indexB === -1 ? Number.MAX_SAFE_INTEGER : indexB;
+
+                  return safeA - safeB;
+                });
+
+                return orderedCourses.map((course) => (
+                  <CourseCard key={course.id} course={course} />
+                ));
+              })()
             )}
           </div>
 

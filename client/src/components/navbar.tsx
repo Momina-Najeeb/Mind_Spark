@@ -23,7 +23,7 @@ export function Navbar() {
     { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { path: "/chat", label: "Chat", icon: MessageCircle },
     { path: "/progress", label: "Progress", icon: TrendingUp },
-    { path: "/academic-history", label: "Results", icon: GraduationCap },
+    { path: "/academic-history", label: "Academic History", icon: GraduationCap },
   ];
 
   return (

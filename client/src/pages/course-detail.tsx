@@ -14,7 +14,8 @@ import {
   Layers,
   PlayCircle,
   FileText,
-  Brain
+  Brain,
+  X,
 } from "lucide-react";
 import { getUserId } from "@/lib/auth";
 import type { Course, CourseLevelResource, Flashcard } from "@shared/schema";
@@ -24,11 +25,13 @@ import { useToast } from "@/hooks/use-toast";
 function ContentCard({ 
   type, 
   title, 
-  description 
+  description, 
+  onClick,
 }: { 
   type: string; 
   title: string; 
   description?: string;
+  onClick?: () => void;
 }) {
   const getIcon = () => {
     switch (type) {
@@ -57,8 +60,11 @@ function ContentCard({
   };
 
   return (
-    <GlassCard className="p-6 hover-elevate cursor-pointer" data-testid={`content-${type}-${title.replace(/\s+/g, '-').toLowerCase()}`}>
-      <div className="flex items-start gap-4">
+    <GlassCard
+      className="p-6 hover-elevate cursor-pointer"
+      data-testid={`content-${type}-${title.replace(/\s+/g, '-').toLowerCase()}`}
+    >
+      <div className="flex items-start gap-4" onClick={onClick}>
         <div className="p-3 rounded-xl bg-card/50">
           {getIcon()}
         </div>
@@ -82,7 +88,9 @@ export default function CourseDetailPage() {
   const courseId = params.courseId;
   const userId = getUserId();
   const { toast } = useToast();
-  const [selectedLevel, setSelectedLevel] = useState<"beginner" | "intermediate" | "advanced">("beginner");
+  const [selectedLevel, setSelectedLevel] = useState<"beginner" | "intermediate">("beginner");
+  const [activeTab, setActiveTab] = useState<"all" | "videos" | "notes" | "flashcards">("all");
+  const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!userId) {
@@ -160,6 +168,219 @@ export default function CourseDetailPage() {
   const levelResource = (resources || []).find((r) => r.level === selectedLevel);
   const levelFlashcards = flashcardsData || [];
 
+  const getHardcodedYoutubeUrl = (courseTitle?: string, level?: "beginner" | "intermediate") => {
+    if (!courseTitle || !level) return "";
+
+    switch (courseTitle) {
+      case "Introduction to Python Programming":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=kqtD5dpn9C8";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=_uQrJ0TkZlc&t=491s";
+        }
+        return "";
+
+      case "Web Development Fundamentals":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=gQojMIhELvM&list=PLoYCgNOIyGAB_8_iq1cL8MVeun7cB6eNc";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=l1EssrLxt7E&list=PLfqMhTWNBTe3H6c9OGXb5_6wcc1Mca52n";
+        }
+        return "";
+
+      case "Data Science with Python":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=SUsfmh2BSbg";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=mkv5mxYu0Wk";
+        }
+        return "";
+
+      case "Machine Learning Basics":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=i_LwzRVP7bg&utm_source=chatgpt.com";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=hDKCxebp88A&utm_source=chatgpt.com";
+        }
+        return "";
+
+      case "Database Design & SQL":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=HXV3zeQKqGY";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=ztHopE5Wnpc";
+        }
+        return "";
+
+      case "Advanced Mathematics for CS":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=HfACrKJ_Y2w";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=e9hexV2tS7c&list=PLiyVurqwtq0bYubT9oI2IO9El3lPx-ZLh";
+        }
+        return "";
+
+      case "Mobile App Development":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=yye7rSsiV6k";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=Hf4MJH0jDb4";
+        }
+        return "";
+
+      case "Cybersecurity Fundamentals":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=5MMoxyK1Y9o";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=lpa8uy4DyMo&list=PL9ooVrP1hQOGPQVeapGsJCktzIO4DtI4_";
+        }
+        return "";
+
+      case "Cloud Computing with AWS":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=1UrW8kFnFlc";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=NhDYbskXRgc";
+        }
+        return "";
+
+      case "Algorithms & Data Structures":
+        if (level === "beginner") {
+          return "https://www.youtube.com/watch?v=8hly31xKli0";
+        }
+        if (level === "intermediate") {
+          return "https://www.youtube.com/watch?v=HtSuA80QTyo";
+        }
+        return "";
+
+      default:
+        return "";
+    }
+  };
+
+  const getHardcodedNotesUrl = (courseTitle?: string, level?: "beginner" | "intermediate") => {
+    if (!courseTitle || !level) return "";
+
+    switch (courseTitle) {
+      case "Introduction to Python Programming":
+        if (level === "beginner") {
+          return "https://www.w3schools.com/python/";
+        }
+        if (level === "intermediate") {
+          return "https://www.geeksforgeeks.org/python/advanced-python-tutorials/";
+        }
+        return "";
+
+      case "Web Development Fundamentals":
+        if (level === "beginner") {
+          return "https://www.w3schools.com/html/";
+        }
+        if (level === "intermediate") {
+          return "https://www.geeksforgeeks.org/websites-apps/responsive-web-design/";
+        }
+        return "";
+
+      case "Data Science with Python":
+        if (level === "beginner") {
+          return "https://www.programiz.com/python-programming/pandas";
+        }
+        if (level === "intermediate") {
+          return "https://www.tutorialspoint.com/python_data_science/index.htm";
+        }
+        return "";
+
+      case "Machine Learning Basics":
+        if (level === "beginner") {
+          return "https://www.geeksforgeeks.org/machine-learning/machine-learning/";
+        }
+        if (level === "intermediate") {
+          return "https://www.geeksforgeeks.org/machine-learning/supervised-unsupervised-learning/";
+        }
+        return "";
+
+      case "Database Design & SQL":
+        if (level === "beginner") {
+          return "https://www.w3schools.com/sql/";
+        }
+        if (level === "intermediate") {
+          return "https://www.geeksforgeeks.org/dbms/dbms/";
+        }
+        return "";
+
+      case "Advanced Mathematics for CS":
+        if (level === "beginner") {
+          return "https://www.geeksforgeeks.org/maths/linear-algebra/";
+        }
+        if (level === "intermediate") {
+          return "https://www.geeksforgeeks.org/maths/linear-algebra/";
+        }
+        return "";
+
+      case "Mobile App Development":
+        if (level === "beginner") {
+          return "https://www.w3schools.com/js/";
+        }
+        if (level === "intermediate") {
+          return "https://www.tutorialspoint.com/articles/index.php";
+        }
+        return "";
+
+      case "Cybersecurity Fundamentals":
+        if (level === "beginner") {
+          return "https://www.geeksforgeeks.org/ethical-hacking/cyber-security-tutorial/";
+        }
+        if (level === "intermediate") {
+          return "https://www.tutorialspoint.com/ethical_hacking/index.htm";
+        }
+        return "";
+
+      case "Cloud Computing with AWS":
+        if (level === "beginner") {
+          return "https://www.tutorialspoint.com/amazon_web_services/index.htm";
+        }
+        if (level === "intermediate") {
+          return "https://www.geeksforgeeks.org/cloud-computing/architecture-of-cloud-computing/";
+        }
+        return "";
+
+      case "Algorithms & Data Structures":
+        if (level === "beginner") {
+          return "https://www.geeksforgeeks.org/dsa/dsa-tutorial-learn-data-structures-and-algorithms/";
+        }
+        if (level === "intermediate") {
+          return "https://www.tutorialspoint.com/design_and_analysis_of_algorithms/index.htm";
+        }
+        return "";
+
+      default:
+        return "";
+    }
+  };
+
+  const getYoutubeEmbedUrl = (url: string) => {
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname.includes("youtube.com") && parsed.searchParams.get("v")) {
+        return `https://www.youtube.com/embed/${parsed.searchParams.get("v")}`;
+      }
+      if (parsed.hostname === "youtu.be") {
+        return `https://www.youtube.com/embed${parsed.pathname}`;
+      }
+      return url;
+    } catch {
+      return url;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-50">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-100/30 via-transparent to-transparent" />
@@ -208,9 +429,6 @@ export default function CourseDetailPage() {
                         {tag}
                       </Badge>
                     ))}
-                    <Badge variant="outline" className="text-foreground/60 border-border">
-                      {course.level}
-                    </Badge>
                   </div>
                 </div>
                 <div className="flex flex-col gap-3">
@@ -233,7 +451,7 @@ export default function CourseDetailPage() {
                   <p className="text-lg font-semibold text-foreground">{selectedLevel.charAt(0).toUpperCase() + selectedLevel.slice(1)}</p>
                 </div>
                 <div className="inline-flex rounded-full bg-card/60 p-1 text-xs font-medium">
-                  {(["beginner", "intermediate", "advanced"] as const).map((level) => (
+                  {(["beginner", "intermediate"] as const).map((level) => (
                     <button
                       key={level}
                       type="button"
@@ -254,38 +472,39 @@ export default function CourseDetailPage() {
                 <p className="text-sm text-foreground/60 flex-1">
                   Watch the lecture or open the notes for the selected level.
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    variant="outline"
-                    className="border-border text-foreground"
-                    disabled={!levelResource?.youtubeUrl}
-                    onClick={() => {
-                      if (levelResource?.youtubeUrl) {
-                        window.open(levelResource.youtubeUrl, "_blank", "noopener,noreferrer");
-                      }
-                    }}
-                  >
-                    <PlayCircle className="w-4 h-4 mr-2" />
-                    Watch Lecture
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="border-border text-foreground"
-                    disabled={!levelResource?.notesUrl}
-                    onClick={() => {
-                      if (levelResource?.notesUrl) {
-                        window.open(levelResource.notesUrl, "_blank", "noopener,noreferrer");
-                      }
-                    }}
-                  >
-                    <FileText className="w-4 h-4 mr-2" />
-                    Open Notes
-                  </Button>
-                </div>
               </div>
             </GlassCard>
 
-            <Tabs defaultValue="all" className="space-y-6">
+            {activeVideoUrl && (
+              <GlassCard className="p-4 mb-6">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-lg font-semibold text-foreground">Lecture Player</h2>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-foreground/70"
+                    onClick={() => setActiveVideoUrl(null)}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+                <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
+                  <iframe
+                    src={activeVideoUrl}
+                    title="Course lecture video"
+                    className="absolute top-0 left-0 w-full h-full rounded-lg"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                </div>
+              </GlassCard>
+            )}
+
+            <Tabs
+              value={activeTab}
+              onValueChange={(value) => setActiveTab(value as "all" | "videos" | "notes" | "flashcards")}
+              className="space-y-6"
+            >
               <TabsList className="bg-card/50 border border-border">
                 <TabsTrigger value="all" className="data-[state=active]:bg-amber-600" data-testid="tab-all">
                   <Layers className="w-4 h-4 mr-2" />
@@ -318,6 +537,19 @@ export default function CourseDetailPage() {
                       type={content.type}
                       title={content.title}
                       description={content.description || content.text}
+                      onClick={() => {
+                        if (content.type === "video") {
+                          const targetUrl = levelResource?.youtubeUrl || getHardcodedYoutubeUrl(course?.title, selectedLevel);
+                          if (targetUrl) {
+                            setActiveVideoUrl(getYoutubeEmbedUrl(targetUrl));
+                          }
+                        } else if (content.type === "note") {
+                          const targetUrl = levelResource?.notesUrl || getHardcodedNotesUrl(course?.title, selectedLevel);
+                          if (targetUrl) {
+                            window.location.href = targetUrl;
+                          }
+                        }
+                      }}
                     />
                   ))
                 )}
@@ -336,6 +568,12 @@ export default function CourseDetailPage() {
                       type={content.type}
                       title={content.title}
                       description={content.description || content.text}
+                      onClick={() => {
+                        const targetUrl = levelResource?.youtubeUrl || getHardcodedYoutubeUrl(course?.title, selectedLevel);
+                        if (targetUrl) {
+                          setActiveVideoUrl(getYoutubeEmbedUrl(targetUrl));
+                        }
+                      }}
                     />
                   ))
                 )}
@@ -354,6 +592,12 @@ export default function CourseDetailPage() {
                       type={content.type}
                       title={content.title}
                       description={content.description || content.text}
+                      onClick={() => {
+                        const targetUrl = levelResource?.notesUrl || getHardcodedNotesUrl(course?.title, selectedLevel);
+                        if (targetUrl) {
+                          window.location.href = targetUrl;
+                        }
+                      }}
                     />
                   ))
                 )}
